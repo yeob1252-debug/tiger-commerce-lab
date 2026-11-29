@@ -3,6 +3,21 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <script>
+    // PDF converters discard fragments. Move the private PDF query into the
+    // existing fragment before loading any assets or consultation code.
+    (() => {
+      const query = new URLSearchParams(location.search);
+      if (!query.has('k')) return;
+      const fromPdf = query.get('k') || '';
+      const current = new URLSearchParams(location.hash.slice(1)).get('k') || '';
+      const token = /^[a-f0-9]{64}$/.test(current) ? current : fromPdf;
+      query.delete('k');
+      const rest = query.toString();
+      const hash = /^[a-f0-9]{64}$/.test(token) ? '#k=' + token : '';
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + hash);
+    })();
+  </script>
   <title>우리 매장의 다음 단계 상담 | 타이거커머스랩</title>
   <link rel="stylesheet" href="/css/followup-consult.css">
   <script defer src="/js/followup-consult.js"></script>

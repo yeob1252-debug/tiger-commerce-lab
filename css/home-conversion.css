@@ -102,3 +102,14 @@
 @media(max-width:809px){.tiger-six .reach-story{grid-template-columns:1fr;gap:38px;padding-block:0 20px}.reach-visual{justify-self:center;width:min(460px,100%)}.reach-story .evergreen-content{max-width:600px}.reach-story .evergreen-content>small{margin-top:14px}.reach-clock>strong{font-size:100px}.reach-outcomes>strong{font-size:30px}}
 @media(max-width:600px){.tiger-six .reach-story{gap:32px;margin-bottom:60px}.reach-story .evergreen-content .kicker{font-size:14px;margin-bottom:18px}.reach-story .evergreen-content>p:not(.kicker){font-size:18px;margin-bottom:0}.reach-story .evergreen-content .button{margin-top:24px}.reach-story .evergreen-content>small{font-size:11px}.reach-clock{gap:20px}.reach-clock>strong{font-size:88px}.reach-clock>strong>span{font-size:22px}.reach-clock>p{font-size:15px}.reach-network{margin-top:18px}.reach-content-post{left:1%;width:22%;top:29%}.reach-content-picture{border-radius:9px}.reach-content-post>span{font-size:13px;margin-top:13px}.reach-content-post strong{font-size:16px}.reach-outcomes{gap:10px}.reach-outcomes>strong{font-size:27px}}
 @media(prefers-reduced-motion:reduce){.reach-map-waves circle,.reach-content-post{transform:none!important}.reach-land-glow{opacity:.21!important}.reach-land-dots,.reach-connection-ends,.reach-hotspot-core{opacity:1!important}.reach-hotspot-halo{opacity:.18!important;transform:none!important}.reach-hotspot-ring{opacity:.7!important}.reach-map-beams,.reach-connections{stroke-dashoffset:0!important}}
+
+/* Approved offer 2026-11-29: three plans, Growth is the primary offer. */
+.tiger-six .plan-journey-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiger-six .plan-journey-line i{width:33.333%;transform:translateX(calc(var(--plan-index,1)*100%))}
+@media(min-width:1100px){.tiger-six .plan-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tiger-six .plan-card.is-highlight{border:2px solid #e9b65e;background:linear-gradient(155deg,#38301b,#141a12 75%);box-shadow:0 12px 44px #bd862b22}
+.offer-process,.offer-custom{padding:28px 0;border-top:1px solid #6c70494d;margin-top:30px;line-height:1.8;word-break:keep-all}
+.offer-process h3,.offer-custom>strong{font-size:clamp(21px,2vw,27px);color:#f3ddb3}
+.offer-process>strong{display:block;margin-top:20px;font-size:22px;color:#edb85f}
+.offer-process p,.offer-custom p{max-width:850px;font-size:16px;color:#c1cbb8}
+.offer-custom .button{margin-top:12px}

@@ -186,7 +186,7 @@
   const nextPlan=document.querySelector('[data-plan-next]');
   const planPosition=document.querySelector('#planPosition');
   const planName=document.querySelector('#planCurrentName');
-  document.querySelector('.plan-recommend-cta')?.addEventListener('click',()=>planGrid.querySelector('[data-plan-consult="PERFORMANCE"]')?.click());
+  document.querySelector('.plan-recommend-cta')?.addEventListener('click',()=>planGrid.querySelector('[data-plan-consult="GROWTH"]')?.click());
   const pinnedPlans=matchMedia('(min-width:1200px) and (min-height:820px) and (prefers-reduced-motion:no-preference)');
   let planManual=null,planManualY=0,planManualUntil=0;
   function drawPlans() {
@@ -199,7 +199,7 @@
     planJourney.classList.toggle('is-pinned',canPin);
     if(canPin) {
       const p=clamp((90-planJourney.getBoundingClientRect().top)/Math.max(1,planJourney.offsetHeight-planStage.offsetHeight));
-      index=Math.min(3,Math.floor(p*4));finale=p>=.98;
+      index=Math.min(cards.length-1,Math.floor(p*cards.length));finale=p>=.98;
     } else if(innerWidth<=600) {
       const center=planGrid.getBoundingClientRect().left+planGrid.clientWidth/2;
       let nearest=Infinity;
@@ -233,7 +233,7 @@
       const top=planGrid.getBoundingClientRect().top;
       if(top<115||top>innerHeight*.5)scrollTo({top:scrollY+top-120,behavior:reduce.matches?'instant':'smooth'});
     }
-    else if(isPinned)scrollTo({top:planJourney.getBoundingClientRect().top+scrollY-85+Math.max(1,planJourney.offsetHeight-planStage.offsetHeight)*(index+.15)/4,behavior:reduce.matches?'instant':'smooth'});
+    else if(isPinned)scrollTo({top:planJourney.getBoundingClientRect().top+scrollY-85+Math.max(1,planJourney.offsetHeight-planStage.offsetHeight)*(index+.15)/planButtons.length,behavior:reduce.matches?'instant':'smooth'});
     else if(innerWidth<1200)scrollTo({top:card.getBoundingClientRect().top+scrollY-100,behavior:reduce.matches?'instant':'smooth'});
     schedule();
   }

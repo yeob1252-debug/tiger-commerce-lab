@@ -371,6 +371,10 @@
     $('#formModeLabel').textContent = config.label;
     $('#formTitle').textContent = config.title;
     $('#formDescription').textContent = config.description;
+    if (context.plan && context.monthlyPrice) {
+      const planName = {BASIC:'기본 운영',GROWTH:'기획 운영',PERFORMANCE:'판매 실행'}[context.plan] || context.plan;
+      $('#formDescription').textContent = `${planName} · ${context.monthlyPrice} · 첫 1개월 유료 운영. 자료 확인 후 전화상담, 필요 시 미팅으로 범위를 정합니다.`;
+    }
     setHiddenField('inquiryType', config.inquiry);
     setHiddenField('selectedDiagnosisField', mode === 'general' ? 'sns' : mode);
     setHiddenField('sourceSectionField', context.sourceSection || (mode === 'general' ? 'contact' : 'free-checks'));
@@ -422,7 +426,7 @@
   const planGrid = $('#planGrid');
   const planTermToggle = $('#planTermToggle');
   const planVatLabel = $('#planVatLabel');
-  let planState = { term: 12, items: [], features: [], vat: 'VAT 별도' };
+  let planState = { term: 1, items: [], features: [], vat: 'VAT 별도' };
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const toManwon = (value) => `${Math.round(Number(value) / 10000)}만원`;
 
@@ -430,22 +434,23 @@
   function renderPlans() {
     if (!planGrid) return;
     const selectedIndex = [...planGrid.children].findIndex(card => card.classList.contains('is-current'));
-    planGrid.dataset.restorePlan = String(Math.max(0, selectedIndex));
+    planGrid.dataset.restorePlan = String(selectedIndex < 0 ? 1 : selectedIndex);
     const entryPrice = document.querySelector('.plan-entry p strong');
     const entryTerm = document.querySelector('.plan-entry>span');
-    if (entryPrice && planState.items[0]) entryPrice.textContent = String(Math.round(priceFor(planState.items[0]) / 10000));
-    if (entryTerm) entryTerm.textContent = `${planState.term}개월 계약 · ${planState.vat}`;
+    const recommended = planState.items.find(p => p.id === 'GROWTH');
+    if (entryPrice && recommended) entryPrice.textContent = String(Math.round(priceFor(recommended) / 10000));
+    if (entryTerm) entryTerm.textContent = `첫 1개월 유료 운영 · ${planState.vat}`;
     planGrid.innerHTML = planState.items.map((plan, index) => {
       const included = planState.features.filter((row) => row.values[index]).map((row) => row.label);
-      const highlight = plan.id === 'PERFORMANCE';
+      const highlight = plan.id === 'GROWTH';
       return `<article class="plan-card${highlight ? ' is-highlight' : ''}" data-plan-card="${escapeHtml(plan.id)}">
         ${highlight ? '<span class="plan-badge">TIGER 추천</span>' : ''}
-        <p class="plan-purpose">${escapeHtml(({BASIC:"멈춘 SNS, 다시 시작",GROWTH:"올리고, 반응까지 관리",PERFORMANCE:"방문·판매 연결까지",COMMERCE:"내가 직접 하는 라이브"})[plan.id])}</p><h3>${escapeHtml(plan.name)}</h3>
+        <p class="plan-purpose">${escapeHtml(plan.desire)}</p><h3>${escapeHtml(plan.name)}</h3>
         <p class="plan-price">${toManwon(priceFor(plan))}<span>/월 · ${escapeHtml(planState.vat)}</span></p>
-        <p class="plan-contract">${planState.term}개월 계약 기준</p>
-        <p class="plan-focus">${({BASIC:'월 주제계획 1회 + 콘텐츠 제작<br>유튜브·틱톡·인스타그램 게시',GROWTH:'BASIC 포함 + 댓글 확인 주 2회<br>월간 운영 요약·개선안 1회',PERFORMANCE:'GROWTH 포함 + 판매 동선 점검표<br>우선 개선안 월 1회',COMMERCE:'PERFORMANCE 포함 + 방송 구축<br>교육·리허설·초기 실제 방송 동행'})[plan.id]}</p>
-        <div class="plan-deliverables"><p class="plan-original">월 원본 영상 <strong>${plan.shorts}<span>편</span></strong></p>
-        <p class="plan-distribution">유튜브 · 틱톡 · 인스타그램 각 ${plan.shorts}회<br>동일 원본의 3채널 게시 · 총 ${plan.shorts * 3}회</p><p class="plan-qty">카드뉴스 <b>월 ${plan.card_news}건</b></p></div>
+        <p class="plan-contract">첫 1개월 후, 동의 시 3개월 운영</p>
+        <p class="plan-focus">${plan.focus_html}</p>
+        <div class="plan-deliverables"><p class="plan-original">월 고유 영상 <strong>${plan.shorts}<span>편</span></strong></p>
+        <p class="plan-distribution">유튜브 · 틱톡 · 인스타그램 각 ${plan.shorts}회<br>동일 원본의 3채널 게시 · 총 ${plan.shorts * 3}회</p><p class="plan-qty">인스타 카드 <b>월 ${plan.card_news}건</b></p></div>
         <details class="plan-more"><summary>포함 업무 자세히 보기</summary><p class="plan-desire">${escapeHtml(plan.desire)}</p><ul class="plan-features">${included.map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')}</ul><p>제작 규격·횟수와 제외 범위는 아래 공통 안내를 확인하세요.</p></details>
         <button type="button" class="button ${highlight ? 'button-primary' : 'button-ghost'}" data-plan-consult="${escapeHtml(plan.id)}">${escapeHtml(plan.cta_label)}</button>
       </article>`;
@@ -480,13 +485,14 @@
       sessionStorage.removeItem('tiger_plan_interest');
       sessionStorage.removeItem('tiger_proposal_context');
     } catch (_) { /* storage can be unavailable */ }
-    if ([6, 12].includes(requestedTerm)) planState.term = requestedTerm;
+    // Older proposal terms belong to the historical proposal, not the current offer.
+    planState.term = 1;
     openForm('general', {
       sourceSection: 'proposal',
       sourceCTA: plan ? `proposal-plan-${plan.id}` : 'proposal-contact',
       plan: plan?.id || '',
       term: plan ? planState.term : '',
-      monthlyPrice: plan ? `${toManwon(saved?.monthlyPrice || priceFor(plan))}/월 · ${planState.vat}` : '',
+      monthlyPrice: plan ? `${toManwon(priceFor(plan))}/월 · ${planState.vat}` : '',
       planCta: saved?.planCta || plan?.cta_label || '',
       option: proposalSlug ? `proposal:${proposalSlug}` : 'proposal',
     });
@@ -495,11 +501,11 @@
   }
 
   if (planGrid && planTermToggle) {
-    fetch('/data/plans/current.json?v=20261119-owner-live')
+    fetch('/data/plans/current.json?v=20261129-offer')
       .then((response) => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
       .then((common) => {
         const plans = common.plans || {};
-        planState = { term: plans.default_term_months || 12, items: plans.items || [], features: plans.feature_rows || [], vat: plans.vat_label || 'VAT 별도' };
+        planState = { term: plans.default_term_months || 1, items: plans.items || [], features: plans.feature_rows || [], vat: plans.vat_label || 'VAT 별도' };
         planTermToggle.innerHTML = (plans.terms || []).map((term) => `<button type="button" data-plan-term="${term.months}" class="${term.months === planState.term ? 'is-active' : ''}" aria-pressed="${term.months === planState.term}">${escapeHtml(term.label)}</button>`).join('');
         $$('[data-plan-term]', planTermToggle).forEach((button) => button.addEventListener('click', () => {
           planState.term = Number(button.dataset.planTerm);

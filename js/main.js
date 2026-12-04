@@ -372,9 +372,10 @@
     $('#formTitle').textContent = config.title;
     $('#formDescription').textContent = config.description;
     if (context.plan && context.monthlyPrice) {
-      const planName = {BASIC:'기본 운영',GROWTH:'기획 운영',PERFORMANCE:'판매 실행'}[context.plan] || context.plan;
-      $('#formDescription').textContent = `${planName} · ${context.monthlyPrice} · 첫 1개월 유료 운영. 자료 확인 후 전화상담, 필요 시 미팅으로 범위를 정합니다.`;
+      const planName = {BASIC:'콘텐츠 유지',GROWTH:'기획 운영',PERFORMANCE:'행사·라이브',START:'첫 달 판매 기반 구축'}[context.plan] || context.plan;
+      $('#formDescription').textContent = `${planName} · ${context.monthlyPrice} · 월 운영 범위와 시작 준비를 확인합니다. 이후 3개월은 별도 동의·월별 결제입니다.`;
     }
+    if (context.sourceCTA === 'first-month-launch') $('#formDescription').textContent = '첫 달 150만원·VAT 별도. 대표 메뉴 1개·스마트스토어 1곳·SNS 3채널·영상 4편. 기존 정보를 참고해 착수 준비와 맡길 범위를 확인합니다.';
     setHiddenField('inquiryType', config.inquiry);
     setHiddenField('selectedDiagnosisField', mode === 'general' ? 'sns' : mode);
     setHiddenField('sourceSectionField', context.sourceSection || (mode === 'general' ? 'contact' : 'free-checks'));
@@ -409,6 +410,7 @@
     if (isCurrentOpen) closeFreeForm();
     else openForm(mode, { sourceSection: 'free-checks', sourceCTA: `free-${mode}` });
   }));
+  $$('[data-launch-consult]').forEach((button) => button.addEventListener('click', () => openForm('general', {sourceSection:'first-month',sourceCTA:'first-month-launch',option:'첫 달 판매 기반 구축 150만원·VAT 별도',planCta:'우리 메뉴 첫 달 진행안 받기'})));
   $$('[data-consult-open]').forEach((button) => button.addEventListener('click', () => openForm('general', { sourceSection: 'contact', sourceCTA: button.dataset.sourceCta || 'consult-open' })));
   $$('[data-intake-open="nationwide"]').forEach((button) => button.addEventListener('click', () => openForm('nationwide', { sourceSection: 'live-commerce', sourceCTA: 'live-commerce-nationwide' })));
 
@@ -447,7 +449,7 @@
         ${highlight ? '<span class="plan-badge">TIGER 추천</span>' : ''}
         <p class="plan-purpose">${escapeHtml(plan.desire)}</p><h3>${escapeHtml(plan.name)}</h3>
         <p class="plan-price">${toManwon(priceFor(plan))}<span>/월 · ${escapeHtml(planState.vat)}</span></p>
-        <p class="plan-contract">첫 1개월 후, 동의 시 3개월 운영</p>
+        <p class="plan-contract">구축 이후 월 운영 · 3개월 별도 동의</p>
         <p class="plan-focus">${plan.focus_html}</p>
         <div class="plan-deliverables"><p class="plan-original">월 고유 영상 <strong>${plan.shorts}<span>편</span></strong></p>
         <p class="plan-distribution">유튜브 · 틱톡 · 인스타그램 각 ${plan.shorts}회<br>동일 원본의 3채널 게시 · 총 ${plan.shorts * 3}회</p><p class="plan-qty">인스타 카드 <b>월 ${plan.card_news}건</b></p></div>
@@ -501,7 +503,7 @@
   }
 
   if (planGrid && planTermToggle) {
-    fetch('/data/plans/current.json?v=20261129-offer')
+    fetch('/data/plans/current.json?v=20261204-offer')
       .then((response) => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
       .then((common) => {
         const plans = common.plans || {};
@@ -723,7 +725,8 @@
         diagnosisForm.reset();
         configureFields(activeFormMode || 'general');
         const config = FORM_MODES[activeFormMode || 'general'];
-        setHiddenField('inquiryType', config.inquiry);
+        if (context.sourceCTA === 'first-month-launch') $('#formDescription').textContent = '첫 달 150만원·VAT 별도. 대표 메뉴 1개·스마트스토어 1곳·SNS 3채널·영상 4편. 기존 정보를 참고해 착수 준비와 맡길 범위를 확인합니다.';
+    setHiddenField('inquiryType', config.inquiry);
       })
       .catch(() => { formStatus.textContent = '전송에 실패했습니다. 잠시 후 다시 시도해주세요.'; formStatus.className = 'form-status is-error'; })
       .finally(() => { submitButton.disabled = false; });

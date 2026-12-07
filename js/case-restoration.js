@@ -16,8 +16,9 @@
     if (el.dataset.caseCounted || running.has(el)) return;
     if (reduce.matches) { finish(el); return; }
     const target = Number(el.dataset.caseCount), start = performance.now();
+    el.textContent = format(el, 0);
     const frame = now => {
-      const progress = Math.min(1, (now - start) / 1700);
+      const progress = Math.max(0, Math.min(1, (now - start) / 1700));
       el.textContent = format(el, target * (1 - Math.pow(1 - progress, 3)));
       if (progress < 1) running.set(el, requestAnimationFrame(frame));
       else finish(el);
@@ -28,7 +29,10 @@
   const counter = new IntersectionObserver(entries => entries.forEach(entry => {
     if (entry.isIntersecting) { count(entry.target); counter.unobserve(entry.target); }
   }), {threshold: 1, rootMargin: '0px 0px -65px 0px'});
-  items.forEach(el => counter.observe(el));
+  items.forEach(el => {
+    if (!reduce.matches) el.textContent = format(el, 0);
+    counter.observe(el);
+  });
   const reveals = new IntersectionObserver(entries => entries.forEach(entry => {
     if (entry.isIntersecting) { entry.target.classList.add('is-present'); reveals.unobserve(entry.target); }
   }), {threshold: .18});

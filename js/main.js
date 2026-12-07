@@ -372,7 +372,7 @@
     $('#formTitle').textContent = config.title;
     $('#formDescription').textContent = config.description;
     if (context.plan && context.monthlyPrice) {
-      const planName = {BASIC:'콘텐츠 유지',GROWTH:'기획 운영',PERFORMANCE:'행사·라이브',START:'첫 달 판매 기반 구축'}[context.plan] || context.plan;
+      const planName = {BASIC:'콘텐츠 유지',GROWTH:'기획 운영',PERFORMANCE:'판매·라이브 지원',START:'첫 달 판매 기반 구축'}[context.plan] || context.plan;
       $('#formDescription').textContent = `${planName} · ${context.monthlyPrice} · 월 운영 범위와 시작 준비를 확인합니다. 이후 3개월은 별도 동의·월별 결제입니다.`;
     }
     if (context.sourceCTA === 'first-month-launch') $('#formDescription').textContent = '첫 달 150만원·VAT 별도. 대표 메뉴 1개·스마트스토어 1곳·SNS 3채널·영상 4편. 기존 정보를 참고해 착수 준비와 맡길 범위를 확인합니다.';
@@ -450,9 +450,10 @@
         <p class="plan-purpose">${escapeHtml(plan.desire)}</p><h3>${escapeHtml(plan.name)}</h3>
         <p class="plan-price">${toManwon(priceFor(plan))}<span>/월 · ${escapeHtml(planState.vat)}</span></p>
         <p class="plan-contract">구축 이후 월 운영 · 3개월 별도 동의</p>
-        <p class="plan-focus">${plan.focus_html}</p>
+        <p class="plan-focus"><strong>${escapeHtml(plan.service_line || '편집·게시 중심')}</strong>${plan.focus_html}</p>
         <div class="plan-deliverables"><p class="plan-original">월 고유 영상 <strong>${plan.shorts}<span>편</span></strong></p>
         <p class="plan-distribution">유튜브 · 틱톡 · 인스타그램 각 ${plan.shorts}회<br>동일 원본의 3채널 게시 · 총 ${plan.shorts * 3}회</p><p class="plan-qty">인스타 카드 <b>월 ${plan.card_news}건</b></p></div>
+        ${plan.live_support_per_month ? `<div class="plan-sales-support"><p><span>판매 행사</span><strong>월 ${plan.sales_events_per_month}<small>개</small></strong></p><p><span>라이브 지원</span><strong>월 ${plan.live_support_per_month}<small>회</small></strong></p><small>사장님 직접 진행 · 첫 방송 함께<br>환경 구축·리허설·송출 지원 · 최대 ${plan.live_support_max_minutes}분</small></div>` : ''}
         <details class="plan-more"><summary>포함 업무 자세히 보기</summary><p class="plan-desire">${escapeHtml(plan.desire)}</p><ul class="plan-features">${included.map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')}</ul><p>제작 규격·횟수와 제외 범위는 아래 공통 안내를 확인하세요.</p></details>
         <button type="button" class="button ${highlight ? 'button-primary' : 'button-ghost'}" data-plan-consult="${escapeHtml(plan.id)}">${escapeHtml(plan.cta_label)}</button>
       </article>`;
@@ -503,7 +504,7 @@
   }
 
   if (planGrid && planTermToggle) {
-    fetch('/data/plans/current.json?v=20261204-offer')
+    fetch('/data/plans/current.json?v=20261207-2')
       .then((response) => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
       .then((common) => {
         const plans = common.plans || {};

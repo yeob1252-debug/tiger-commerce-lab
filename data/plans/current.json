@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "offer_revision": "2026-12-04-r12-preview",
-  "_comment": "Representative approved preview implementation only; NOT published. Previous contracts remain separate.",
+  "offer_revision": "2026-12-07-monthly-scope",
+  "_comment": "Representative approved homepage release on 2026-12-07. Previous signed contracts remain separate.",
   "plans": {
     "default_term_months": 1,
     "continuation_term_months": 3,
@@ -36,24 +36,30 @@
         "prices": {
           "1": 1500000
         },
-        "shorts": 6,
+        "shorts": 4,
         "card_news": 2,
-        "desire": "무엇을 찍을지부터, 구매 연결까지 맡기고 싶다면",
-        "focus_html": "이야기·촬영 기획 + 원본 피드백<br>기존 상품 1개 개선·월간 분석·상담",
-        "cta_label": "150만원 기획 운영 상담"
+        "desire": "무엇을 찍고 올릴지, 기획부터 맡기고 싶다면",
+        "focus_html": "메뉴 이야기·촬영 기획부터<br>피드백·게시·월간 개선까지",
+        "cta_label": "150만원 기획 운영 상담",
+        "service_line": "SNS 기획·운영"
       },
       {
         "id": "PERFORMANCE",
-        "name": "행사·라이브",
+        "name": "판매·라이브 지원",
         "price_krw": 3000000,
         "prices": {
           "1": 3000000
         },
         "shorts": 6,
         "card_news": 2,
-        "desire": "판매·출고가 준비돼 행사와 방송까지 맡기고 싶다면",
-        "focus_html": "150만원 업무 + 판매 행사 1개<br>실제 라이브 월 1회 · 최대 60분",
-        "cta_label": "300만원 행사·라이브 상담"
+        "desire": "콘텐츠를 넘어, 판매 행사와 직접 방송까지 시작하려면",
+        "focus_html": "기획 운영에 영상 2편 추가<br>판매 행사·사장님 라이브 지원",
+        "cta_label": "300만원 판매·라이브 상담",
+        "service_line": "SNS + 판매·라이브",
+        "sales_events_per_month": 1,
+        "live_support_per_month": 1,
+        "live_support_max_minutes": 60,
+        "live_role": "사장님 직접 진행 · 환경 구축·리허설·송출 지원 · 첫 방송 함께 진행"
       }
     ],
     "feature_rows": [
@@ -114,7 +120,7 @@
         ]
       },
       {
-        "label": "실제 라이브 월 1회·최대 60분 기획·진행·송출",
+        "label": "사장님 라이브 환경 구축·리허설·송출 지원 월 1회·최대 60분, 첫 방송 함께 진행",
         "values": [
           false,
           false,

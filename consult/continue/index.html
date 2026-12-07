@@ -18,7 +18,8 @@
       history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + hash);
     })();
   </script>
-  <title>우리 매장의 다음 단계 상담 | 타이거커머스랩</title>
+  <title>무료 추가자료·다음 단계 상담 | 타이거커머스랩</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/subsets/Paperlogy-dynamic-subset.css">
   <link rel="stylesheet" href="/css/followup-consult.css">
   <script defer src="/js/followup-consult.js"></script>
 </head>
@@ -27,14 +28,42 @@
   <main>
     <div class="intro">
       <p class="eyebrow">YOUR NEXT STEP</p>
-      <h1>우리 매장의 다음,<br><em>함께 정해요.</em></h1>
-      <p class="lead">우리 메뉴를 알리고,<br>온라인에서 주문받고 싶은 마음.<br>지금 막힌 일부터 이야기해 주세요.</p>
-      <p class="promise">대표가 직접 준비 상황을 듣고,<br>필요한 업무 범위와 비용을 안내합니다.</p>
-      <a class="scope-link" href="/#plans">서비스와 비용 먼저 보기 <span aria-hidden="true">↗</span></a>
+      <h1 id="journeyTitle">우리 매장의 다음,<br><em>함께 정해요.</em></h1>
+      <p class="lead" id="journeyLead">우리 메뉴를 알리고,<br>온라인에서 주문받고 싶은 마음.<br>지금 막힌 일부터 이야기해 주세요.</p>
+      <p class="promise" id="journeyPromise">대표가 직접 준비 상황을 듣고,<br>필요한 업무 범위와 비용을 안내합니다.</p>
+      <ol class="journey" aria-label="자료에서 상담까지"><li>기본 안내</li><li id="stepMaterials">추가 자료</li><li id="stepConsult">선택 상담</li></ol>
+      <a class="scope-link" href="/#plans">서비스와 비용 먼저 보기</a>
     </div>
-    <section class="intake" aria-labelledby="formTitle">
+    <section class="intake" aria-label="추가 자료와 선택 상담 신청">
       <div id="loading" role="status"><span class="status-dot"></span>기존 신청 내용을 연결하고 있습니다.</div>
-      <div id="unavailable" hidden><h2 tabindex="-1">메일에 담긴 링크로<br>이어오셨나요?</h2><p id="unavailableText">받으신 안내 메일의 상담 버튼을 눌러주세요. 기존 매장 정보를 다시 적지 않고 신청하실 수 있습니다.</p><a href="mailto:kimth7620@naver.com">메일로 문의하기 ↗</a></div>
+      <div id="unavailable" hidden><h2 tabindex="-1">메일에 담긴 링크로<br>이어오셨나요?</h2><p id="unavailableText">받으신 안내 메일의 자료·상담 버튼을 눌러주세요. 기존 매장 정보를 다시 적지 않고 신청하실 수 있습니다.</p><a href="mailto:kimth7620@naver.com">메일로 문의하기</a></div>
+      <form id="materialsForm" hidden novalidate>
+        <div class="form-head"><p class="eyebrow">FREE ACTION KIT</p><h2 id="materialsTitle" tabindex="-1"><span id="materialsStore"></span> 사장님,<br>어떤 자료가 필요하세요?</h2><p>이메일·매장 정보는 다시 적지 않습니다.<br>필요한 실행 체크자료를 무료로 보내드립니다.</p></div>
+        <fieldset><legend><span>01</span> 받을 자료 <small>여러 개 선택 가능</small></legend>
+          <label class="choice"><input type="checkbox" name="topics" value="플레이스 방문 연결"><span><strong>플레이스 방문 연결</strong><small>사진·메뉴·위치와 유입 통계 점검표</small></span><i aria-hidden="true"></i></label>
+          <label class="choice"><input type="checkbox" name="topics" value="제품군 수요·판매 확인"><span><strong>제품군 수요·판매 확인</strong><small>검색·클릭 확인 방법과 유사상품 비교표</small></span><i aria-hidden="true"></i></label>
+          <label class="choice"><input type="checkbox" name="topics" value="식품 신고·택배 준비"><span><strong>식품 신고·택배 준비</strong><small>즉석판매제조·가공업 등 관할 문의·준비 체크표</small></span><i aria-hidden="true"></i></label>
+        </fieldset>
+        <fieldset><legend><span>02</span> 지금 상황만 알려주세요</legend>
+          <label class="field">현재 준비 단계<select name="stage" required><option value="">선택해주세요</option><option>아직 시작 전</option><option>채널은 있지만 운영이 멈춤</option><option>게시 중이나 방문·주문이 적음</option><option>온라인 판매를 준비 중</option><option>이미 판매 중</option></select></label>
+          <label class="field">먼저 알리거나 판매할 메뉴<input name="focusMenu" maxlength="80" required autocomplete="off"></label>
+          <label class="field">플레이스·SNS·스토어 링크 <span class="optional-label">선택</span><input name="channelLink" type="url" inputmode="url" maxlength="300" placeholder="https://" autocomplete="off"></label>
+          <label class="field">가장 막히는 한 가지 <span class="optional-label">선택</span><textarea name="question" rows="2" maxlength="300" placeholder="예: 메뉴는 있는데 택배 판매 준비 순서를 모르겠어요."></textarea></label>
+          <p class="hint">계정 비밀번호·신분증·건강진단 결과는 적지 마세요.</p>
+        </fieldset>
+        <div class="honeypot" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="consent"><input type="checkbox" name="materialsConsent"><span>추가 자료 제공을 위한 개인정보 수집·이용에 동의합니다.<small>기존 신청 정보, 선택 자료·준비 단계·메뉴와 선택 입력한 링크·질문을 자료 제공에 사용합니다. 신청 후 최대 3개월 보관하며 목적 달성 시 조기 삭제합니다. 동의를 거부할 수 있으나 추가 자료 신청은 제한됩니다. 통화상담 동의와는 별개입니다. <a href="/privacy/" target="_blank" rel="noopener noreferrer">자세히 보기</a></small></span></label>
+        <p id="materialsError" class="form-error" role="alert" hidden></p>
+        <button type="submit" class="submit">선택한 자료 무료로 받기</button>
+        <p class="fine">자료 요청만으로 전화드리지 않습니다.<br>매출 추정·인허가 승인·개별 컨설팅을 보장하는 자료는 아닙니다.</p>
+      </form>
+      <div id="materialsSuccess" hidden>
+        <p class="eyebrow">YOUR ACTION KIT</p><h2 tabindex="-1">자료부터 살펴보세요.<br>다음 선택은 사장님께.</h2>
+        <p id="materialsMessage" role="status"></p><ul id="materialsList" class="resource-list"></ul>
+        <p class="hint">검색·클릭은 실제 판매량과 다릅니다. 식품 신고·판매 가능 여부는 관할 기관 확인이 필요합니다.</p>
+        <div class="next-choice"><h3>우리 매장에 적용하려면?</h3><p>자료를 본 뒤 궁금한 점이 남으면,<br>대표와 이야기할 시간을 알려주세요.</p><button type="button" id="continueToCall" class="submit">이제 통화상담을 요청할게요</button><p class="fine">버튼을 누른 뒤 연락처·시간대와 상담 동의를 별도로 받습니다. 지금 전화가 걸리지 않습니다.</p></div>
+        <a class="return-link" href="/">오늘은 자료만 볼게요</a>
+      </div>
       <form id="consultForm" hidden novalidate>
         <div class="form-head"><p class="eyebrow">CONTINUE YOUR CONSULTATION</p><h2 id="formTitle"><span id="storeName"></span> 사장님,<br>무엇을 함께 준비할까요?</h2><p>매장·메뉴 정보는 이미 연결됐습니다.<br>필요한 도움과 연락 방법만 알려주세요.</p></div>
         <fieldset><legend><span>01</span> 지금 가장 필요한 도움</legend>
@@ -52,10 +81,10 @@
         <div class="honeypot" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <label class="consent"><input type="checkbox" name="consent"><span>상담 연락을 위한 개인정보 수집·이용에 동의합니다.<br><small>기존 신청 정보와 선택한 상담 내용·연락처를 상담 목적으로 사용합니다. 신청 후 최대 3개월 보관하며, 목적 달성 시 조기 삭제합니다. <a href="/privacy/" target="_blank" rel="noopener noreferrer">자세히 보기</a></small></span></label>
         <p id="formError" role="alert" hidden></p>
-        <button type="submit" class="submit">우리 매장 다음 단계 상담 <span aria-hidden="true">↗</span></button>
+        <button type="submit" class="submit">우리 매장 다음 단계 상담</button>
         <p class="fine">상담 후 필요한 서비스를 선택하세요.<br>맞춤 기획·제작·구축·운영은 별도 유료 서비스입니다.</p>
       </form>
-      <div id="success" hidden role="status"><p class="eyebrow">NEXT STEP, TOGETHER</p><h2 tabindex="-1">사장님의 다음 한 걸음,<br>함께 살펴보겠습니다.</h2><p id="successMessage">상담 요청을 받았습니다. 남겨주신 내용을 확인하고 연락드리겠습니다.</p><p id="consultationId" class="hint"></p><a class="return-link" href="/">타이거커머스랩 둘러보기 ↗</a></div>
+      <div id="success" hidden role="status"><p class="eyebrow">NEXT STEP, TOGETHER</p><h2 tabindex="-1">사장님의 다음 한 걸음,<br>함께 살펴보겠습니다.</h2><p id="successMessage">상담 요청을 받았습니다. 남겨주신 내용을 확인하고 연락드리겠습니다.</p><p id="consultationId" class="hint"></p><a class="return-link" href="/">타이거커머스랩 둘러보기</a></div>
     </section>
   </main>
   <footer><strong>TIGER COMMERCE LAB</strong><span>기획부터 운영까지, 매장의 다음을 함께.</span><a href="/privacy/">개인정보처리방침</a></footer>

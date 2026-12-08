@@ -1,6 +1,7 @@
 /* R12: existing Tiger identity, three visual business chapters and a bounded offer. */
 .tiger-offer-r12 { --offer-gold:#edb65e; }
 .tiger-offer-r12 .global-claw-sweep:is([data-anchor="what-we-do"],[data-anchor="plans"]){display:none;}
+.tiger-offer-r12 .global-claw-sweep{display:none;}
 .business-scene{position:relative;padding:100px 0 80px;background:#0d140e;color:#f7f3e9;scroll-margin-top:85px;overflow:clip;--scene-progress:0;}
 .business-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr);gap:8%;align-items:center;min-height:620px;}
 .business-copy{min-width:0;}
@@ -98,6 +99,46 @@
 @media(max-width:600px){.offer-compare-help{align-items:flex-start;}.offer-compare-help p{max-width:140px;padding-block:5px;}.business-scene h2 em{padding-bottom:3px;}.tiger-offer-r12 .plan-journey-nav button{min-height:50px;}}
 @media(prefers-reduced-motion:reduce){.business-media{transform:none;transition:none;}.business-progress i{transform:scaleX(1);}.business-copy h2 em{background-size:100% 2px;}.launch-deliverables article::before{display:none;}.launch-deliverables h4{transition:none;}}
 /* Approved monthly distinction: readable without opening the detail rows. */
+.offer-detail-disclosure{margin-top:32px;border-block:1px solid #cfb47a55;}
+.offer-detail-disclosure>summary{cursor:pointer;list-style:none;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px;font:650 19px/1.5 var(--body);color:#f2d6a1;padding:14px 4px;}
+.offer-detail-disclosure>summary::-webkit-details-marker{display:none;}
+.offer-detail-disclosure>summary::after{content:'';width:9px;height:9px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:12px;}
+.offer-detail-disclosure[open]>summary::after{transform:rotate(225deg);}
+.offer-detail-disclosure>summary:focus-visible{outline:3px solid #edb65e;outline-offset:4px;}
+.offer-detail-disclosure .offer-comparison{margin:16px 0 28px;}
+.offer-detail-disclosure .offer-comparison caption{font-size:20px;}
+.offer-v12 .monthly-heading{margin-top:70px;}
+.tiger-offer-r12 #plans .plan-card h3{font:750 clamp(23px,2vw,29px)/1.35 var(--display);letter-spacing:-.04em;}
+.tiger-offer-r12 #plans .plan-purpose{font:450 15px/1.7 var(--body);min-height:0;}
+.tiger-offer-r12 #plans .plan-contract{color:#bcc8b2;}
+.tiger-offer-r12 #plans .plan-value{font:500 17px/1.65 var(--body);color:#e1dfd1;margin:18px 0 0;word-break:keep-all;}
+.tiger-offer-r12 #planTermToggle{display:none;}
+.tiger-offer-r12 .plan-toolbar{justify-content:flex-end;}
+.tiger-offer-r12 :is(#plans,#questions,#free-checks){scroll-margin-top:90px;}
+/* Important copy is present on arrival; only imagery and emphasis animate. */
+.tiger-offer-r12 :is(.section-heading,.faq-list,.plan-toolbar,.free-card).reveal{opacity:1!important;transform:none!important;}
+.tiger-offer-r12 #plans .plan-card{opacity:1!important;}
+.tiger-offer-r12 #plans .plan-deliverables{margin-top:22px;}
+.tiger-offer-r12 #plans .plan-distribution{font:450 15px/1.7 var(--body);}
+.tiger-offer-r12 #plans .plan-more>summary{min-height:50px;display:flex;align-items:center;}
+.tiger-offer-r12 #plans .plan-more>p{font:450 15px/1.8 var(--body);color:#c4cdbb;}
+.tiger-offer-r12 .hero-description strong{font:600 clamp(18px,1.8vw,24px)/1.65 var(--body);}
+.tiger-offer-r12 .hero-description span{font:450 clamp(15px,1.35vw,18px)/1.65 var(--body);margin-top:10px;}
+.jang-case-scope{color:#52614b;font:500 16px/1.8 var(--body);word-break:keep-all;margin:0;}
+@media(max-width:600px){.offer-detail-disclosure>summary{font-size:17px;}.offer-v12 .monthly-heading{margin-top:45px;}.tiger-offer-r12 #plans .plan-card h3{font-size:25px;}.tiger-offer-r12 .hero-description strong{font-size:17px;}.tiger-offer-r12 .hero-description span{font-size:14px;}.jang-case-scope{font-size:15px;}}
+@media(max-width:600px){
+ .tiger-offer-r12 :is(#plans,#questions,#free-checks){scroll-margin-top:76px;}
+ .tiger-offer-r12 #plans .plan-grid{align-items:start;box-sizing:border-box;}
+ .tiger-offer-r12 #plans .plan-card{height:auto;min-height:0;}
+ .tiger-offer-r12 #plans .plan-value{font-size:16px;}
+ .tiger-offer-r12 #plans .plan-more{margin-top:18px;}
+}
+@media(min-width:601px) and (max-width:1199px){
+ .tiger-offer-r12 #plans [data-plan-card="PERFORMANCE"]{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:30px;}
+ .tiger-offer-r12 #plans [data-plan-card="PERFORMANCE"]>:is(.plan-purpose,h3,.plan-price,.plan-value){grid-column:1;}
+ .tiger-offer-r12 #plans [data-plan-card="PERFORMANCE"]>.plan-deliverables{grid-column:2;grid-row:1/5;margin-top:0;align-self:center;}
+ .tiger-offer-r12 #plans [data-plan-card="PERFORMANCE"]>:is(.plan-sales-support,.plan-more,.button){grid-column:1/-1;}
+}
 .tiger-offer-r12 #plans .plan-focus{min-height:114px;font:400 15px/1.75 var(--body);}
 .tiger-offer-r12 #plans .plan-focus>strong{display:block;font:750 clamp(21px,1.7vw,25px)/1.35 var(--display);color:#f4dfb5;letter-spacing:-.04em;margin-bottom:12px;}
 .tiger-offer-r12 #plans .plan-original>strong{font:750 52px/1 var(--body);letter-spacing:-.06em;}

@@ -39,12 +39,13 @@
      const atEnd=String(comparison.scrollLeft>=overflow-4);
      if(comparisonButton.dataset.atEnd!==atEnd){
        comparisonButton.dataset.atEnd=atEnd;
-       comparisonButton.innerHTML=atEnd==='true'?'\u2190 99만원부터 보기':'300만원까지 보기 <span aria-hidden="true">\u2192</span>';
+       comparisonButton.textContent=atEnd==='true'?'99만원부터 보기':'300만원까지 보기';
      }
    }
  }
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(draw);}
  comparison?.addEventListener('scroll',schedule,{passive:true});
+ comparison?.closest('details')?.addEventListener('toggle',schedule);
  comparisonButton?.addEventListener('click',()=>comparison.scrollTo({
    left:comparisonButton.dataset.atEnd==='true'?0:comparison.scrollWidth-comparison.clientWidth,
    behavior:reduce.matches?'instant':'smooth'

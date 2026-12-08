@@ -152,7 +152,8 @@
     directorTrack.style.setProperty('--director-stage-height',`${directorStage.offsetHeight}px`);
     directorTrack.classList.toggle('is-pinned',canPin);
     const top=innerWidth<=600?65:90;
-    const p=canPin?clamp((top-directorTrack.getBoundingClientRect().top)/Math.max(1,directorTrack.offsetHeight-directorStage.offsetHeight)):clamp((innerHeight*.25-gallery.getBoundingClientRect().top)/Math.max(1,gallery.offsetHeight*.6));
+    const mobileDwell=gallery.closest('.rhythm-pinned');
+    const p=canPin?clamp((top-directorTrack.getBoundingClientRect().top)/Math.max(1,directorTrack.offsetHeight-directorStage.offsetHeight)):mobileDwell?clamp((parseFloat(getComputedStyle(mobileDwell).getPropertyValue('--rhythm-top'))-mobileDwell.getBoundingClientRect().top)/Math.max(1,mobileDwell.offsetHeight-gallery.offsetHeight)):clamp((innerHeight*.25-gallery.getBoundingClientRect().top)/Math.max(1,gallery.offsetHeight*.6));
     director.dataset.directorStep=String(p>.45?1:0);
     director.style.setProperty('--director-progress',p.toFixed(4));
     showAward(reduce.matches?0:awardManual??(p>.45?1:0));
@@ -194,12 +195,16 @@
     if(innerWidth<=600)planManual=null;
     const cards=[...planGrid.querySelectorAll('.plan-card')];
     let index=0,finale=false;
-    const canPin=pinnedPlans.matches&&planStage.offsetHeight<=innerHeight-100;
+    const rhythmTrack=planGrid.closest('.rhythm-pinned');
+    const canPin=!document.body.classList.contains('tiger-offer-r12')&&pinnedPlans.matches&&planStage.offsetHeight<=innerHeight-100;
     planJourney.style.setProperty('--plan-stage-height',`${planStage.offsetHeight}px`);
     planJourney.classList.toggle('is-pinned',canPin);
     if(canPin) {
       const p=clamp((90-planJourney.getBoundingClientRect().top)/Math.max(1,planJourney.offsetHeight-planStage.offsetHeight));
       index=Math.min(cards.length-1,Math.floor(p*cards.length));finale=p>=.98;
+    } else if(rhythmTrack) {
+      const p=clamp((parseFloat(getComputedStyle(rhythmTrack).getPropertyValue('--rhythm-top'))-rhythmTrack.getBoundingClientRect().top)/Math.max(1,rhythmTrack.offsetHeight-planGrid.offsetHeight));
+      index=Math.min(cards.length-1,Math.floor(p*cards.length));
     } else if(innerWidth<=600) {
       const center=planGrid.getBoundingClientRect().left+planGrid.clientWidth/2;
       let nearest=Infinity;
@@ -211,12 +216,17 @@
     }
     if(planManual!==null) {
       if(performance.now()<planManualUntil)planManualY=scrollY;
-      else if((canPin||(innerWidth>600&&innerWidth<1200))&&Math.abs(scrollY-planManualY)>100)planManual=null;
+      else if((canPin||rhythmTrack||(innerWidth>600&&innerWidth<1200))&&Math.abs(scrollY-planManualY)>100)planManual=null;
       if(planManual!==null){index=planManual;finale=false;}
     }
     planJourney.style.setProperty('--plan-index',index);
     planJourney.dataset.planFinale=String(finale);
     planJourney.dataset.activePlan=String(index);
+    // A phone rail follows the selected card, not the tallest off-screen offer.
+    if(innerWidth<=600){
+      const style=getComputedStyle(planGrid);
+      planGrid.style.height=`${Math.ceil(cards[index].offsetHeight+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom))}px`;
+    }else planGrid.style.removeProperty('height');
     cards.forEach((card,i)=>card.classList.toggle('is-current',i===index));
     planButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
     if(planPosition)planPosition.textContent=`${index+1} / ${cards.length}`;
@@ -240,6 +250,7 @@
   planButtons.forEach((button,index)=>button.addEventListener('click',()=>selectPlan(index)));
   previousPlan?.addEventListener('click',()=>selectPlan(Math.max(0,Number(planJourney.dataset.activePlan)-1)));
   nextPlan?.addEventListener('click',()=>selectPlan(Math.min(planButtons.length-1,Number(planJourney.dataset.activePlan)+1)));
+  planGrid?.addEventListener('toggle',schedule,true);
   planGrid?.addEventListener('keydown',event=>{
     if(innerWidth>600||event.target!==planGrid||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
     event.preventDefault();

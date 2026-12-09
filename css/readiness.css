@@ -45,7 +45,7 @@
 .readiness-field{margin:0 0 24px;border:0;padding:0;min-width:0}
 .readiness-field>label,.readiness-field>legend{display:block;font-size:15px;font-weight:700;margin:0 0 10px;padding:0;color:#f2efe6}
 .readiness-field .q-number{color:#ff9800;margin-right:8px;font-family:monospace;font-size:12px;font-weight:600}
-.readiness-field input[type=text],.readiness-field input[type=email],.readiness-field select{width:100%;min-height:54px;border:1px solid #45443c;background:#080808;color:#f5f1e8;padding:14px 16px;border-radius:0;outline-offset:3px}
+.readiness-field input[type=text],.readiness-field input[type=email],.readiness-field input[type=url],.readiness-field select{width:100%;min-height:54px;border:1px solid #45443c;background:#080808;color:#f5f1e8;padding:14px 16px;border-radius:0;outline-offset:3px}
 .readiness-field input::placeholder{color:#88877e}.readiness-field select option{background:#141414;color:#fff}
 .readiness-field small{display:block;color:#a4a399;font-size:12px;line-height:1.7;margin-top:8px}
 .readiness-form input:focus-visible,.readiness-form select:focus-visible,.readiness-form summary:focus-visible,.readiness-body a:focus-visible,.readiness-body button:focus-visible{outline:2px solid #ff9800;outline-offset:4px}

@@ -72,12 +72,12 @@
     if (smsConsent.checked && !/^01(?:0\d{8}|[16789]\d{7,8})$/.test(normalizedPhone())) failures.push({message:'문자 안내를 받을 휴대폰 번호를 확인해주세요.',element:phone});
     if (!field('consent').checked) failures.push({message:'개인정보 수집·이용 안내를 확인하고 동의해주세요.',element:field('consent')});
     if (failures.length) {if(window.tigerFunnel)window.tigerFunnel.record('validation_error');error.textContent=failures[0].message;error.hidden=false;failures[0].element.focus();return;}
-    const payload={mode:'readiness',storeName:field('storeName').value.trim(),storeArea:field('storeArea').value.trim(),menu:field('menu').value.trim(),businessType:values('businessType'),salesMethod:values('salesMethod'),space:field('space').value,email:field('email').value.trim(),consent:true,smsConsent:smsConsent.checked,phone:smsConsent.checked?normalizedPhone():'',website:field('website').value,source:location.pathname+(()=>{const q=new URLSearchParams(location.search),s=new URLSearchParams();for(const k of ['utm_source','utm_medium','utm_campaign','utm_content'])if(q.has(k))s.set(k,q.get(k).slice(0,40));return s.size?'?'+s.toString():'';})()};
+    const payload={mode:'readiness',storeName:field('storeName').value.trim(),storeArea:field('storeArea').value.trim(),menu:field('menu').value.trim(),businessType:values('businessType'),salesMethod:values('salesMethod'),space:field('space').value,email:field('email').value.trim(),channelLink:field('channelLink').value.trim(),consent:true,smsConsent:smsConsent.checked,phone:smsConsent.checked?normalizedPhone():'',website:field('website').value,source:location.pathname+(()=>{const q=new URLSearchParams(location.search),s=new URLSearchParams();for(const k of ['utm_source','utm_medium','utm_campaign','utm_content'])if(q.has(k))s.set(k,q.get(k).slice(0,40));return s.size?'?'+s.toString():'';})()};
     const body=JSON.stringify(payload);
     if(body!==retryBody){retryId='TREADY-'+crypto.randomUUID();retryBody=body;}
     payload.leadId=retryId;
     if(window.tigerFunnel){if(payload.storeName.includes('[TEST]'))window.tigerFunnel.markTest();payload.measurement=window.tigerFunnel.context();window.tigerFunnel.record('submit_attempt');}
-    const button=form.querySelector('button[type="submit"]');pending=true;button.disabled=true;button.textContent='점검 자료를 준비하고 있습니다…';
+    const button=form.querySelector('button[type="submit"]');pending=true;button.disabled=true;button.textContent='신청을 접수하고 있습니다…';
     let result;
     try{result=await send(payload);}catch(e){if(window.tigerFunnel)window.tigerFunnel.record('submit_error');error.textContent=e.message;error.hidden=false;return;}
     finally{pending=false;button.disabled=false;button.textContent='우리 메뉴 무료점검 받기';}
@@ -88,8 +88,9 @@
     for(const [key,value] of rows){const row=document.createElement('div');const dt=document.createElement('dt');const dd=document.createElement('dd');dt.textContent=key;dd.textContent=value;row.append(dt,dd);summary.append(row);}
     form.hidden=true;
     const success=document.querySelector('#previewSuccess');success.hidden=false;success.querySelector('h2').focus();
-    document.querySelector('#deliveryMessage').textContent=result.mailSent?'입력하신 이메일로 점검 보고서를 보냈습니다. 수신까지 잠시 걸릴 수 있으며, 보이지 않으면 스팸함도 확인해주세요.':'신청은 저장됐지만 보고서 메일 발송을 확인하지 못했습니다. 홈페이지 상담 신청에서 접수번호를 알려주시면 확인해드리겠습니다.';
+    document.querySelector('#deliveryMessage').textContent=result.reportQueued?'신청을 받았습니다. 공개된 메뉴·판매 채널·비교상품을 조사한 뒤 맞춤 PDF를 이메일로 보내드립니다. 매일 오전 9시·오후 1시·5시·8시에 순서대로 점검하며, 추가 확인이 필요한 내용은 따로 안내드립니다.':result.mailSent?'입력하신 이메일로 점검 보고서를 보냈습니다. 수신까지 잠시 걸릴 수 있으며, 보이지 않으면 스팸함도 확인해주세요.':'신청은 저장됐지만 보고서 메일 발송을 확인하지 못했습니다. 홈페이지 상담 신청에서 접수번호를 알려주시면 확인해드리겠습니다.';
     if (result.mailSent && result.smsQueued) document.querySelector('#deliveryMessage').textContent += ' 선택하신 문자 안내는 오전 9시~오후 8시에 순차 발송됩니다.';
+    if (/^https:\/\/www\.tigercommercelab\.com\/consult\/continue\/#k=[a-f0-9]{64}$/.test(result.consultUrl||'')) document.querySelector('#continueConsult').href=result.consultUrl;
     document.querySelector('#submissionId').textContent='접수번호: '+result.leadId;
     if(typeof window.tigerReadinessReceived==='function')window.tigerReadinessReceived(result.leadId);
   });

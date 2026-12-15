@@ -53,9 +53,11 @@
         const mark = document.createElement('span');
         mark.className = 'tcl-marker';
         mark.setAttribute('aria-hidden','true');
-        mark.style.top = (i===2 ? '53%' : '31%');
+        // Target the middle of the selected shot, not a fixed slide number.
+        const span = act.shots.length - .5;
+        const progress = clamp((i+.25)/span);
         act.el.prepend(mark);
-        anchors.push({id:el.id,el,mark});
+        anchors.push({id:el.id,el,mark,act,progress});
       });
     });
   }
@@ -107,15 +109,18 @@
     playing?.pause();
     if (playing===owner) owner.muted = true;
     playing = next;
-    if (next && enabled) play(next);
+    if (next && enabled) {
+      if (next===catalog && next.readyState>=1) next.currentTime=Number(next.dataset.start);
+      play(next);
+    }
     controls();
   }
-  function compose(shot,index,t,visible) {
+  function compose(shot,index,last,t,visible) {
     const {node,copy,view,cascade} = shot;
     const enter = index===0 ? 1 : smooth((t+.22)/.40);
-    const leave = index===2 ? 0 : smooth((t-.78)/.40);
+    const leave = last ? 0 : smooth((t-.78)/.40);
     const present = enter>0 && leave<1;
-    const focus = present && (index===0 || t>=0) && (index===2 || t<1);
+    const focus = present && (index===0 || t>=0) && (last || t<1);
     node.classList.toggle('is-present',present);
     node.inert = !focus;
     if (!present) return;
@@ -128,16 +133,19 @@
     copy.style.transform = 'translateY('+rise+'px)';
     copy.style.opacity = String(.93+.07*smooth(Math.min(enter,1-leave)));
     view.style.transform = 'scale('+(1+(1-enter)*.09+depth*.05)+')';
-    if (focus && visible) count(shot);
-    if (node===shots[0].node) {
+    if (focus && visible) {
+      count(shot);
+      if (node.classList.contains('tcl-always')) node.classList.add('is-ticking');
+    }
+    if (node.classList.contains('tcl-open')) {
       thumb.style.opacity = t<.48 ? '1' : '0';
       view.style.transform = 'scale('+(1+depth*.12)+')';
     }
-    if (node===shots[3].node) {
+    if (node.classList.contains('tcl-market')) {
       dish.style.transform = 'translate3d('+((1-depth)*12)+'%,'+((1-depth)*18)+'%,0) rotate('+((depth-1)*8)+'deg)';
       catalog.style.transform = 'translateY('+(-depth*14)+'%) rotate(6deg)';
     }
-    if (node===shots[4].node) {
+    if (node.classList.contains('tcl-delivery')) {
       const lift=smooth((t+.1)/.52);
       map.style.transform='scale('+(.58+lift*.42)+')';
       map.style.opacity=String(lift);
@@ -177,14 +185,21 @@
       const visible=rect.top<middle && rect.bottom>middle;
       const progress=clamp(-rect.top / Math.max(1,rect.height-act.screen.offsetHeight));
       // Allow the first and last frames to share their dwell with the normal scroll.
-      const cursor=progress*2.5+.25;
+      const cursor=progress*(act.shots.length-.5)+.25;
       const active=Math.floor(cursor);
-      act.shots.forEach((s,i)=>compose(s,i,cursor-i,visible));
+      act.shots.forEach((s,i)=>compose(s,i,i===act.shots.length-1,cursor-i,visible));
       if (visible) next=act.shots[active].video;
     }
     setMedia(document.hidden ? null : next);
   }
   function schedule(){ if (!frame) frame=requestAnimationFrame(draw); }
+  function positionAnchors() {
+    if (!enabled) return;
+    for (const {mark,act,progress} of anchors) {
+      const travel = act.el.offsetHeight - act.screen.offsetHeight;
+      mark.style.top = Math.round(travel*progress)+'px';
+    }
+  }
   function layout() {
     const on=!(reduce.matches || short.matches);
     if (on!==enabled) {
@@ -205,9 +220,10 @@
           if (s.counter) s.counter.textContent=s.counter.dataset.filmCount;
         }
         routes.forEach(el=>el.style.strokeDashoffset='0');
-        root.querySelectorAll('video').forEach(v=>{v.pause();v.controls=true;});
+        root.querySelectorAll('video').forEach(v=>{v.pause();v.controls=v!==catalog;});
       } else root.querySelectorAll('video').forEach(v=>v.controls=false);
       setMedia(null);
+      positionAnchors();
     }
     schedule();
   }
@@ -219,7 +235,7 @@
     if (document.hidden) setMedia(null);
     else schedule();
   });
-  new ResizeObserver(schedule).observe(root);
+  new ResizeObserver(()=>{positionAnchors();schedule();}).observe(root);
   layout();
   // Initial hash navigation can happen before a deferred script moves the targets.
   const deep = anchors.find(a=>'#'+a.id===location.hash);

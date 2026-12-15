@@ -372,7 +372,7 @@
     $('#formTitle').textContent = config.title;
     $('#formDescription').textContent = config.description;
     if (context.plan && context.monthlyPrice) {
-      const planName = {BASIC:'콘텐츠 유지',GROWTH:'기획 운영',PERFORMANCE:'판매·라이브 지원',START:'첫 달 판매 기반 구축'}[context.plan] || context.plan;
+      const planName = planState.items.find(item => item.id === context.plan)?.name || (context.plan === 'START' ? '첫 달 판매 기반 구축' : context.plan);
       $('#formDescription').textContent = `${planName} · ${context.monthlyPrice} · 월 운영 범위와 시작 준비를 확인합니다. 이후 3개월은 별도 동의·월별 결제입니다.`;
     }
     if (context.sourceCTA === 'first-month-launch') $('#formDescription').textContent = '첫 달 150만원·VAT 별도. 대표 메뉴 1개·스마트스토어 1곳·SNS 3채널·영상 4편. 기존 정보를 참고해 착수 준비와 맡길 범위를 확인합니다.';
@@ -445,15 +445,41 @@
     planGrid.innerHTML = planState.items.map((plan, index) => {
       const included = planState.features.filter((row) => row.values[index]).map((row) => row.label);
       const highlight = plan.id === 'GROWTH';
+      const videos = Number(plan.shorts);
+      const postings = videos * 3;
+      const service = {
+        BASIC: {
+          lead:'찍어둔 영상이 있다면',
+          highlights:['매장 제공 영상 편집·게시', '기존 주문 링크 확인', '게시 목록·반응 요약 월 1회'],
+          limit:'촬영 코칭·댓글 응대·상품 수정·정기 상담·라이브는 포함하지 않습니다.'
+        },
+        GROWTH: {
+          lead:'무엇을 찍을지 고민이라면',
+          highlights:['촬영 목록 기획·코칭 월 1회', '댓글 확인 주 2회·상품 1개 개선', '월간 분석·상담 30분'],
+          limit:'촬영은 매장에서 진행합니다. 판매 행사와 라이브 지원은 300만원 상품에 포함됩니다.'
+        },
+        PERFORMANCE: {
+          lead:'방송으로 직접 팔고 싶다면',
+          highlights:['기획·코칭과 상품 최대 2개 개선', '판매행사 1개·라이브 월 1회', '사장님이 진행, 첫 방송은 함께'],
+          limit:'플랫폼 1곳, 최대 60분. 사장님이 직접 진행하고 첫 방송은 함께합니다. 방문·장비 비용은 별도이며, 예고·재편집은 월 영상 수에 포함합니다.'
+        }
+      }[plan.id];
       return `<article class="plan-card${highlight ? ' is-highlight' : ''}" data-plan-card="${escapeHtml(plan.id)}">
         ${highlight ? '<span class="plan-badge">TIGER 추천</span>' : ''}
-        <p class="plan-purpose">${escapeHtml({BASIC:'편집·게시를 맡기고 싶다면',GROWTH:'무엇을 올릴지부터 맡긴다면',PERFORMANCE:'판매 행사·방송까지 넓힌다면'}[plan.id] || plan.desire)}</p><h3>${escapeHtml(plan.name)}</h3>
+        <p class="plan-purpose">${escapeHtml(service.lead)}</p>
+        <h3>${escapeHtml(plan.name)}</h3>
         <p class="plan-price">${toManwon(priceFor(plan))}<span>/월 · ${escapeHtml(planState.vat)}</span></p>
-        <p class="plan-value">${plan.focus_html}</p>
-        <div class="plan-deliverables"><p class="plan-original">월 고유 영상 <strong>${plan.shorts}<span>편</span></strong></p>
-        <p class="plan-distribution">유튜브 · 틱톡 · 인스타그램<br>같은 영상 각 ${plan.shorts}회 게시</p><p class="plan-qty">인스타 카드 <b>월 ${plan.card_news}건</b></p></div>
-        ${plan.live_support_per_month ? `<div class="plan-sales-support"><p><span>판매 행사</span><strong>월 ${plan.sales_events_per_month}<small>개</small></strong></p><p><span>라이브 지원</span><strong>월 ${plan.live_support_per_month}<small>회</small></strong></p><small>사장님 직접 진행 · 첫 방송 함께<br>환경 구축·리허설·송출 지원 · 최대 ${plan.live_support_max_minutes}분</small></div>` : ''}
-        <details class="plan-more"><summary>포함 업무 자세히 보기</summary><p class="plan-desire">${plan.focus_html}</p><ul class="plan-features">${included.map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')}</ul><p>제작 규격·횟수와 제외 범위는 아래 공통 안내를 확인하세요.</p></details>
+        <div class="plan-volume">
+          <p>월 제작 영상 <strong>${videos}<span>편</span></strong></p>
+          <div class="plan-frames" aria-hidden="true">${'<i></i>'.repeat(videos)}</div>
+          <p class="plan-reach">유튜브·틱톡·인스타그램<br>각 ${videos}편 게시 · 총 ${postings}건</p>
+        </div>
+        <ul class="plan-highlights">${service.highlights.map(line=>`<li>${escapeHtml(line)}</li>`).join('')}</ul>
+        <details class="plan-more"><summary>매달 맡길 업무 자세히 보기</summary>
+          <p>영상은 한 편당 최대 60초. 같은 영상을 채널별로 제목과 설명을 바꿔 올립니다. 인스타그램 카드 월 ${plan.card_news}건은 별도로 제작합니다.</p>
+          <ul class="plan-features">${included.map(feature => `<li>${escapeHtml(feature)}</li>`).join('')}</ul>
+          <p class="plan-exclusions">${escapeHtml(service.limit)}</p>
+        </details>
         <button type="button" class="button ${highlight ? 'button-primary' : 'button-ghost'}" data-plan-consult="${escapeHtml(plan.id)}">${escapeHtml(plan.cta_label)}</button>
       </article>`;
     }).join('');
@@ -503,7 +529,7 @@
   }
 
   if (planGrid && planTermToggle) {
-    fetch('/data/plans/current.json?v=20261207-2')
+    fetch('/data/plans/current.json?v=20261215-4')
       .then((response) => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
       .then((common) => {
         const plans = common.plans || {};

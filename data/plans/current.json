@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "offer_revision": "2026-12-07-monthly-scope",
-  "_comment": "Representative approved homepage release on 2026-12-07. Previous signed contracts remain separate.",
+  "offer_revision": "2026-12-15-monthly-preview",
+  "_comment": "Homepage review candidate only. Previous signed contracts remain separate.",
   "plans": {
     "default_term_months": 1,
     "continuation_term_months": 3,
@@ -18,34 +18,34 @@
     "items": [
       {
         "id": "BASIC",
-        "name": "콘텐츠 유지",
+        "name": "영상 편집·게시",
         "price_krw": 990000,
         "prices": {
           "1": 990000
         },
-        "shorts": 4,
+        "shorts": 2,
         "card_news": 2,
         "desire": "촬영 원본이 있고, 편집·게시를 맡기고 싶다면",
         "focus_html": "월 주제·일정에 맞춘 편집·게시<br>기존 링크 확인·기본 반응 요약",
-        "cta_label": "99만원 콘텐츠 유지 상담"
+        "cta_label": "99만원 영상 편집·게시 상담"
       },
       {
         "id": "GROWTH",
-        "name": "기획 운영",
+        "name": "촬영 기획·코칭",
         "price_krw": 1500000,
         "prices": {
           "1": 1500000
         },
-        "shorts": 4,
+        "shorts": 3,
         "card_news": 2,
         "desire": "무엇을 찍고 올릴지, 기획부터 맡기고 싶다면",
         "focus_html": "메뉴 이야기·촬영 기획부터<br>피드백·게시·월간 개선까지",
-        "cta_label": "150만원 기획 운영 상담",
+        "cta_label": "150만원 촬영 기획·코칭 상담",
         "service_line": "SNS 기획·운영"
       },
       {
         "id": "PERFORMANCE",
-        "name": "판매·라이브 지원",
+        "name": "판매행사·라이브",
         "price_krw": 3000000,
         "prices": {
           "1": 3000000
@@ -53,8 +53,8 @@
         "shorts": 6,
         "card_news": 2,
         "desire": "콘텐츠를 넘어, 판매 행사와 직접 방송까지 시작하려면",
-        "focus_html": "기획 운영에 영상 2편 추가<br>판매 행사·사장님 라이브 지원",
-        "cta_label": "300만원 판매·라이브 상담",
+        "focus_html": "기획·코칭에 영상 3편 추가<br>판매 행사·사장님 라이브 지원",
+        "cta_label": "300만원 판매행사·라이브 상담",
         "service_line": "SNS + 판매·라이브",
         "sales_events_per_month": 1,
         "live_support_per_month": 1,
@@ -64,7 +64,7 @@
     ],
     "feature_rows": [
       {
-        "label": "월 주제·게시 일정 및 제공 원본 편집·3채널 게시",
+        "label": "월별 주제와 게시 일정 수립·매장 제공 영상 편집 및 게시",
         "values": [
           true,
           true,
@@ -80,7 +80,7 @@
         ]
       },
       {
-        "label": "메뉴 이야기·촬영 목록 기획 + 원본 피드백 월 1회",
+        "label": "메뉴별 촬영 목록 기획·원본 코칭 월 1회",
         "values": [
           false,
           true,
@@ -96,7 +96,7 @@
         ]
       },
       {
-        "label": "월 분석·다음 계획 + 원격 상담 30분",
+        "label": "월간 분석·다음 달 기획·원격 상담 월 1회 30분",
         "values": [
           false,
           true,
@@ -112,7 +112,7 @@
         ]
       },
       {
-        "label": "기존 판매처 상품 최대 2개 개선·행사 1개",
+        "label": "기존 판매처 상품 최대 2개 개선·할인 또는 쿠폰 행사 월 1개",
         "values": [
           false,
           false,

@@ -241,10 +241,14 @@
     if(innerWidth<=600){
       planGrid.scrollTo({left:card.offsetLeft-planGrid.firstElementChild.offsetLeft,behavior:reduce.matches?'instant':'smooth'});
       const top=planGrid.getBoundingClientRect().top;
-      if(top<115||top>innerHeight*.5)scrollTo({top:scrollY+top-120,behavior:reduce.matches?'instant':'smooth'});
+      if(top<115||top>140)scrollTo({top:scrollY+top-120,behavior:reduce.matches?'instant':'smooth'});
     }
     else if(isPinned)scrollTo({top:planJourney.getBoundingClientRect().top+scrollY-85+Math.max(1,planJourney.offsetHeight-planStage.offsetHeight)*(index+.15)/planButtons.length,behavior:reduce.matches?'instant':'smooth'});
-    else if(innerWidth<1200)scrollTo({top:card.getBoundingClientRect().top+scrollY-100,behavior:reduce.matches?'instant':'smooth'});
+    else if(innerWidth<1200){
+      const nav = planJourney.querySelector('.plan-journey-nav');
+      const inset = (document.getElementById('siteHeader')?.offsetHeight || 70) + nav.offsetHeight + 24;
+      scrollTo({top:card.getBoundingClientRect().top+scrollY-inset,behavior:reduce.matches?'instant':'smooth'});
+    }
     schedule();
   }
   planButtons.forEach((button,index)=>button.addEventListener('click',()=>selectPlan(index)));

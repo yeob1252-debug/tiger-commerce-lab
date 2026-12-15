@@ -29,6 +29,69 @@
  .rhythm-track.rhythm-pinned>.director-gallery{position:sticky;}
  .rhythm-jang{width:100%;}
 }
+
+/* Monthly plans: price, unique footage and recurring work share the same baselines. */
+.tiger-offer-r12 #plans #planGrid .plan-card{
+ display:flex;flex-direction:column;align-items:stretch;min-height:0;
+ padding:clamp(25px,2.1vw,34px);border-radius:20px;
+ transition:background-color .45s,border-color .45s,box-shadow .45s!important;
+}
+#plans #planGrid .plan-card .plan-purpose{min-height:0;font:550 15px/1.42 var(--body);color:#e2d6b9;margin:0 0 9px;letter-spacing:-.04em}
+#plans #planGrid .plan-card h3{font-size:clamp(22px,1.8vw,30px);line-height:1.22;margin:0}
+#plans #planGrid .plan-card .plan-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin:15px 0 20px;font:750 clamp(35px,3.25vw,51px)/1.12 var(--body);letter-spacing:-.06em}
+#plans #planGrid .plan-price span{display:inline;margin:0;font:500 13px/1.4 var(--body);color:#ddd5c0;letter-spacing:-.035em}
+#planGrid .plan-volume{margin:0 0 17px;padding:16px 0;border-block:1px solid #f8d99d35;letter-spacing:-.045em}
+#planGrid .plan-volume p{margin:0;color:#fffaf0;font:650 17px/1.4 var(--body)}
+#planGrid .plan-volume p:first-child{display:flex;align-items:center;justify-content:space-between}
+#planGrid .plan-volume strong{font:800 46px/1 var(--body);letter-spacing:-.06em;color:#ffcd7e}
+#planGrid .plan-volume strong span{font-size:21px;margin-left:4px}
+#planGrid .plan-frames{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:13px 0}
+#planGrid .plan-frames i{height:5px;border-radius:6px;background:linear-gradient(95deg,#d5974b,#ffdf99);position:relative}
+#planGrid .plan-volume .plan-reach{font:550 15px/1.45 var(--body);color:#e7e4d7}
+#planGrid .plan-highlights{display:grid;gap:7px;list-style:none;padding:0;margin:0 0 16px;font:580 16px/1.42 var(--body);letter-spacing:-.045em;color:#fffaf0}
+#planGrid .plan-highlights li{padding:0;margin:0}
+#planGrid .plan-card[data-plan-card="PERFORMANCE"] li:nth-child(2){color:#ffda95;font-weight:750}
+#plans #planGrid .plan-more{margin-top:auto;border-top:1px solid #f8d99d35}
+#plans #planGrid .plan-more summary{color:#ffdb9d;font-size:15px;font-weight:690;min-height:50px}
+#plans #planGrid .plan-more summary:focus-visible{outline:2px solid #ffd284;outline-offset:2px}
+#plans #planGrid .plan-more :is(.plan-features li,p){font-size:15px;line-height:1.56;letter-spacing:-.035em;color:#e5e9dd}
+#plans #planGrid .plan-more .plan-exclusions{font-size:14px;color:#efcea1;margin-bottom:16px}
+.tiger-offer-r12 #plans #planGrid .plan-card>.button{margin-top:6px!important;min-height:52px}
+@media(prefers-reduced-motion:no-preference){
+ #planGrid .plan-card.is-current .plan-frames i{animation:plan-film-grow .45s var(--ease) backwards;transform-origin:left}
+ #planGrid .plan-frames i:nth-child(2){animation-delay:.04s!important}
+ #planGrid .plan-frames i:nth-child(3){animation-delay:.08s!important}
+ #planGrid .plan-frames i:nth-child(4){animation-delay:.12s!important}
+ #planGrid .plan-frames i:nth-child(5){animation-delay:.16s!important}
+ #planGrid .plan-frames i:nth-child(6){animation-delay:.20s!important}
+ @keyframes plan-film-grow{from{transform:scaleX(.15);opacity:.28}to{transform:none;opacity:1}}
+}
+@media(min-width:601px){
+ .tiger-offer-r12 #plans #planGrid:has(.plan-more[open]){align-items:start}
+}
+@media(min-width:601px) and (max-width:1199px){
+ #plans .plan-journey-nav{position:sticky;top:70px;z-index:9;background:#10160ff5;padding:3px 0 5px}
+}
+@media(max-width:359px){
+ #plans #planGrid .plan-card .plan-price{gap:6px}
+ #plans #planGrid .plan-price span{font-size:12px}
+}
+@media(min-width:601px) and (max-width:1099px){
+ .tiger-offer-r12 #plans #planGrid .plan-card[data-plan-card="PERFORMANCE"]{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+ #plans #planGrid [data-plan-card="PERFORMANCE"] .plan-volume{grid-area:1/2/4/3;border-top:0;padding-top:0}
+ #plans #planGrid [data-plan-card="PERFORMANCE"] .plan-highlights{grid-column:1/-1}
+}
+@media(max-width:600px){
+ .tiger-offer-r12 #plans #planGrid .plan-card{padding:23px 18px 18px}
+ #plans #planGrid .plan-card .plan-purpose{font-size:14px;margin-bottom:6px}
+ #plans #planGrid .plan-card .plan-price{margin:10px 0 12px;font-size:clamp(28px,9.6vw,37px)}
+ #plans #planGrid .plan-card h3{font-size:22px}
+ #planGrid .plan-volume{padding-block:10px;margin-bottom:12px}
+ #planGrid .plan-volume strong{font-size:36px}
+ #planGrid .plan-frames{margin:9px 0}
+ #planGrid .plan-highlights{font-size:15px;gap:4px;margin-bottom:12px}
+ #plans #planGrid .plan-more summary{font-size:14px}
+}
 @media(prefers-reduced-motion:reduce){
  .rhythm-track{height:auto!important;}
  .rhythm-track>.rhythm-stage{position:relative!important;top:auto!important;}

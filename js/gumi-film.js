@@ -37,26 +37,23 @@
   const mute = root.querySelector('[data-film-mute]');
   const owner = pause.closest('.tcl-shot').querySelector('video');
   let frame = 0, enabled, playing, manualPause = false;
-  // Only the visitor can load Instagram. Keep the direct link as a fallback.
-  const reel = root.querySelector('.tcl-reel');
-  const player = root.querySelector('.tcl-player');
-  if (player.showModal) {
-    reel.setAttribute('aria-haspopup','dialog');
-    reel.addEventListener('click',event=>{
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      const frame = document.createElement('iframe');
-      frame.title = '인스타그램 · 장지녕 굴무침 첫 릴스';
-      frame.src = 'https://www.instagram.com/reel/Dg40QgbzxP4/embed/';
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      player.append(frame);
-      player.showModal();
-      schedule();
-    });
-    player.querySelector('button').addEventListener('click',()=>player.close());
-    player.addEventListener('click',event=>{ if(event.target===player) player.close(); });
-    player.addEventListener('close',()=>{ player.querySelector('iframe')?.remove(); schedule(); });
+  // Load Instagram's actual player only near this story. A detached iframe
+  // cannot keep playing off screen. The post link also works without JS.
+  const post = root.querySelector('[data-reel-embed]');
+  const jang = post.closest('.tcl-shot');
+  let player;
+  function mountReel(show) {
+    if (!show || document.hidden) {
+      player?.remove();
+      player = null;
+    } else if (!player) {
+      player = document.createElement('iframe');
+      player.title = '장지녕 인스타그램 첫 릴스 · 굴무침';
+      player.src = post.dataset.reelEmbed;
+      player.allow = 'autoplay; fullscreen; picture-in-picture';
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      post.append(player);
+    }
   }
   const anchors = [];
   for (const act of chapters) {
@@ -127,6 +124,13 @@
     }
     controls();
   }
+  // Keep just the previous still underneath the incoming scene. No scroll
+  // lock: a fast change replaces the outgoing shot rather than queuing it.
+  root.addEventListener('animationend', event => {
+    if (event.animationName !== 'tcl-linger') return;
+    event.target.classList.remove('is-outgoing');
+    if (event.target === jang) schedule();
+  });
   function compose(shot, active, depth, visible) {
     const {node, view} = shot;
     if (node.inert !== !active) node.inert = !active;
@@ -152,11 +156,15 @@
   }
   function draw() {
     frame=0;
-    let next;
+    let next, reelNearby = false;
     const middle=innerHeight*.5;
     for (const act of chapters) {
       if (!enabled) {
         for (const s of act.shots) {
+          if (s.node === jang) {
+            const box = s.view.getBoundingClientRect();
+            reelNearby = box.top < innerHeight && box.bottom > 0;
+          }
           if (!s.video) continue;
           const rect = s.view.getBoundingClientRect();
           if (rect.top < innerHeight && rect.bottom > 0) next = s.video;
@@ -170,10 +178,18 @@
       const active = act.cuts.findIndex((cut, i) => i > 0 && progress < cut);
       const index = active < 0 ? act.shots.length - 1 : active - 1;
       const depth = clamp((progress-act.cuts[index]) / (act.cuts[index+1]-act.cuts[index]));
+      if (act.current !== index) {
+        const previous = act.shots[act.current];
+        for (const s of act.shots) s.node.classList.remove('is-outgoing');
+        if (visible && previous) previous.node.classList.add('is-outgoing');
+        act.current = index;
+      }
       act.shots.forEach((s,i)=>compose(s,i===index,depth,visible));
+      if (act.shots[index].node === jang && rect.top < innerHeight && rect.bottom > 0) reelNearby = true;
       if (visible) next=act.shots[index].video;
     }
-    setMedia(document.hidden || player.open ? null : next);
+    mountReel(reelNearby || jang.classList.contains("is-outgoing"));
+    setMedia(document.hidden ? null : next);
   }
   function schedule(){ if (!frame) frame=requestAnimationFrame(draw); }
   function positionAnchors() {
@@ -193,10 +209,11 @@
         (on ? mark : el).id=id;
       }
       if (!on) {
+        for (const act of chapters) delete act.current;
         for (const s of shots) {
           s.node.inert=false;
           delete s.node.dataset.beat;
-          s.node.classList.remove('is-present','is-on');
+          s.node.classList.remove('is-present','is-on','is-outgoing');
           s.node.querySelectorAll('[style]').forEach(el=>{
             if (!el.closest('svg')) el.removeAttribute('style');
           });
@@ -216,7 +233,7 @@
   addEventListener('resize',schedule,{passive:true});
   addEventListener('pageshow',schedule);
   document.addEventListener('visibilitychange',()=>{
-    if (document.hidden) setMedia(null);
+    if (document.hidden) { setMedia(null); mountReel(false); }
     else schedule();
   });
   new ResizeObserver(()=>{positionAnchors();schedule();}).observe(root);

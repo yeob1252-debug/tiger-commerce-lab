@@ -46,8 +46,8 @@
 <link rel="stylesheet" href="/css/home-conversion.css?offer=20261129&v=20261120-13">
 <link rel="stylesheet" href="/css/home-polish.css?v=20261125-15">
 <script defer src="/js/home-experience.js?offer=20261129&v=20261215-4"></script><script defer src="/js/funnel-measurement.js?v=20261119-1"></script><link rel="stylesheet" href="/css/offer-launch.css?v=20261215-5"><script defer src="/js/offer-launch.js?v=20261204-r13"></script>
-<link rel="stylesheet" href="/css/gumi-film.css?v=20261215-4">
-<script defer src="/js/gumi-film.js?v=20261215-4"></script>
+<link rel="stylesheet" href="/css/gumi-film.css?v=20261215-6">
+<script defer src="/js/gumi-film.js?v=20261215-6"></script>
 <link rel="stylesheet" href="/css/section-rhythm.css?v=20261215-4">
 <script defer src="/js/section-rhythm.js?v=20261208-2"></script></head>
 <body class="homepage-flow tiger-six tiger-r14 tiger-offer-r12">
@@ -117,7 +117,21 @@
           <img class="tcl-back" loading="lazy" src="assets/home/gumi/deli.webp" width="560" height="560" alt="조가네맛곳간 매장에 진열된 반찬">
           <div class="tcl-original">
             <video loop muted playsinline preload="none" poster="assets/home/jogane/owner-original-poster.jpg" src="assets/home/jogane/owner-original-reel.mp4" aria-label="조가네 사장님의 창업 이야기 원본 릴스"></video>
-            <div class="tcl-controls"><button type="button" data-film-pause>재생</button><button type="button" data-film-mute>소리 켜기</button></div>
+            <div class="tcl-controls">
+              <button type="button" data-film-pause aria-label="재생">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                  <path class="show-paused" d="M7 4.7a1 1 0 0 1 1.5-.86l12 7.3a1 1 0 0 1 0 1.72l-12 7.3A1 1 0 0 1 7 19.3z"/>
+                  <path class="show-playing" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+                </svg>
+              </button>
+              <button type="button" data-film-mute aria-label="소리 켜기">
+                <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+                  <path d="M3 9h4l5-4v14l-5-4H3z"/>
+                  <path class="show-muted" d="m16 10 5 5m0-5-5 5"/>
+                  <path class="show-audible" d="M15.5 9a5 5 0 0 1 0 6M18 5.7a9 9 0 0 1 0 12.6"/>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
         <div class="tcl-copy" id="joganeResults">

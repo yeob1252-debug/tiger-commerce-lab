@@ -85,9 +85,12 @@
     requestAnimationFrame(tick);
   }
   function controls() {
-    pause.textContent = owner.paused ? '재생' : '일시 정지';
-    mute.textContent = owner.muted ? '소리 켜기' : '소리 끄기';
-    mute.setAttribute('aria-pressed',String(!owner.muted));
+    pause.dataset.playing = String(!owner.paused);
+    mute.dataset.audible = String(!owner.muted);
+    pause.title = owner.paused ? '재생' : '일시 정지';
+    mute.title = owner.muted ? '소리 켜기' : '소리 끄기';
+    pause.setAttribute('aria-label',pause.title);
+    mute.setAttribute('aria-label',mute.title);
   }
   function play(video) {
     if (video===owner && manualPause) return;

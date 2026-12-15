@@ -61,8 +61,15 @@
 .tcl-owner .tcl-back{mask-image:linear-gradient(90deg,transparent,#000 42%);opacity:.45}
 .tcl-original{display:block;position:absolute;left:48%;top:52%;transform:translate(-50%,-50%);height:min(80%,65vw,838px);aspect-ratio:9/16;isolation:isolate}
 .tcl-original video{border-radius:2.25% / 1.25%;box-shadow:0 22px 54px #0004}
-.tcl-controls{position:absolute;display:flex;align-items:center;justify-content:center;gap:6px;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap}
-.tcl-controls button{border:1px solid #ffffff50;border-radius:32px;color:white;background:#090909da;padding:0 18px;min-height:50px;font:700 15px Pretendard,sans-serif;cursor:pointer}
+/* Side rail stays clear of captions baked into the original 9:16 reel. */
+.tcl-controls{position:absolute;display:grid;gap:8px;bottom:0;left:calc(100% + 10px)}
+.tcl-controls button{display:grid;place-items:center;width:50px;height:50px;padding:0;border:1px solid #f6dfae85;border-radius:50%;color:#ffe3af;background:#11120bee;cursor:pointer;box-shadow:0 5px 16px #0003}
+.tcl-controls button:hover,.tcl-controls button:focus-visible{background:#f7ca83;color:#18130e}
+.tcl-controls svg{width:23px;height:23px}
+.tcl-controls button:not([data-playing="true"]) .show-playing,
+.tcl-controls button[data-playing="true"] .show-paused,
+.tcl-controls button:not([data-audible="true"]) .show-audible,
+.tcl-controls button[data-audible="true"] .show-muted{display:none}
 .tcl-always{--bg:#0e1018;--accent:#ffc36c;background:radial-gradient(ellipse at 79% 43%,#674123 0,#171922 43%,#0e1018 83%)}
 .tcl-hours{width:60%;overflow:clip;mask-image:linear-gradient(90deg,transparent,#000 42%)}
 .tcl-hours img{opacity:.54;object-position:55% 38%}
@@ -119,7 +126,6 @@
  .tcl-film .tcl-copy p{margin-top:.55em}
  .tcl-vicinity{top:12%}.tcl-vicinity svg{height:11svh}
  .tcl-film :is(.tcl-action,.tcl-textlink){margin-top:.6em}
- .tcl-controls button{padding:0 12px}
 }
 @media (max-width:900px),(max-aspect-ratio: 10/11){
  .tcl-film{--edge:6vw;--split:53%;--tail:clamp(74px,9.6svh,100px)}
@@ -141,15 +147,13 @@
  .tcl-film .tcl-textlink{margin-top:0}
  .tcl-copy h2 b{font-size:1.48em}
  .tcl-cook video{object-position:50% 41%}
- .tcl-film .tcl-origin{--split:49%;padding-top:49svh}
+ .tcl-film .tcl-origin{--split:53%;padding-top:53svh}
  .tcl-origin .tcl-copy,.tcl-jang .tcl-copy,.tcl-open .tcl-copy,.tcl-comment .tcl-copy,.tcl-broadcast .tcl-copy{padding-bottom:2.8svh}
  .tcl-owner .tcl-back{mask-image:linear-gradient(#000 30%,transparent);opacity:.64}
- .tcl-original{height:calc(100% - 76px);left:50%;top:72px;transform:translateX(-50%)}
- .tcl-controls button{font-size:13px;min-height:50px;padding-inline:11px}
+ .tcl-original{left:50%;top:72px;transform:translateX(-50%)}
  .tcl-origin .tcl-view,.tcl-jang .tcl-view{transform-origin:center 25%}
  .tcl-original video{border-radius:7px}
- .tcl-original{width:min(62vw,32svh)}
- .tcl-controls{bottom:4px}
+ .tcl-original{width:auto;height:min(calc(100% - 76px),calc((100vw - 144px) * 16 / 9))}
  .tcl-portal{margin-top:0}
  .tcl-dial{left:50%;top:56%;width:min(78vw,40svh)}
  .tcl-dial>div:last-child{font-size:clamp(20px,min(6.6vw,3.5svh),40px)}
@@ -163,7 +167,7 @@
  .tcl-film p.tcl-kicker{margin-bottom:.45em}.tcl-film .tcl-copy p{margin-top:.42em}
  .tcl-film .tcl-shot{--split:49%;padding-top:49svh}
  .tcl-dial{top:calc(50% + 34px);width:min(77vw,37svh)}
- .tcl-film .tcl-origin{--split:44%;padding-top:44svh}
+ .tcl-film .tcl-origin{--split:50%;padding-top:50svh}
  .tcl-origin .tcl-copy h2{font-size:min(7.5vw,4.25svh)}
  .tcl-film .tcl-origin p.tcl-kicker{display:none}
 }
@@ -398,16 +402,21 @@
  .tcl-film .tcl-shot.tcl-jang{--split:61%;padding-top:61svh}
  .tcl-film .tcl-jang .tcl-oyster{padding:72px 0 0}
  .tcl-oyster .tcl-oyster-cover{mask-image:linear-gradient(180deg,#000 35%,transparent 100%)}
- .tcl-post{width:clamp(239px,34svh,344px);height:100%;border-radius:12px}
+ .tcl-post{width:clamp(250px,34svh,344px);height:100%;border-radius:12px}
  .tcl-film .tcl-jang .tcl-copy h2{font-size:clamp(25px,min(8.1vw,4.3svh),48px)}
  .tcl-film .tcl-jang .tcl-copy p{margin:.35em 0 0}
  .tcl-film .tcl-jang .tcl-copy p.tcl-kicker{margin:0 0 .4em}
 }
+@media(min-height:930px) and (max-aspect-ratio:10/11){
+ .tcl-post{width:min(32svh,320px)}
+}
 @media(max-width:900px) and (max-height:740px){
+ .tcl-post iframe{width:111.12%;height:111.12%;transform:scale(.9);transform-origin:0 0}
  .tcl-film .tcl-shot.tcl-jang{--split:57%;padding-top:57svh}
  .tcl-film .tcl-jang .tcl-copy p.tcl-kicker{font-size:12px}
 }
 @media(max-height:599px),(max-width:900px) and (orientation:landscape){
+ .tcl-post iframe{width:100%;height:100%;transform:none}
  .tcl-film .tcl-shot.tcl-jang{padding:0}
  .tcl-film .tcl-jang .tcl-oyster{height:510px;padding:0}
  .tcl-post{width:min(90vw,302px);height:500px}

@@ -12,10 +12,19 @@
     el, screen:el.firstElementChild, shots:Array.from(el.querySelectorAll('.tcl-shot'), node => ({
       node, copy:node.querySelector('.tcl-copy'), view:node.querySelector('.tcl-view'),
       counter:node.querySelector('[data-film-count]'), video:node.querySelector('video'),
-      cascade:[...node.querySelectorAll('.tcl-networks a,.tcl-responses span')]
+      cascade:[...node.querySelectorAll('.tcl-networks a')]
     }))
   }));
   const shots = chapters.flatMap(act => act.shots);
+  const stream = root.querySelector('.tcl-stream');
+  const amount = stream.querySelector('.tcl-revenue strong b');
+  const quantity = stream.querySelector('.tcl-revenue span b');
+  // The broadcast is an illustration, not a sales counter or a transaction.
+  function showSale(step) {
+    const sets = [0, 1, 2][step];
+    quantity.textContent = sets;
+    amount.textContent = (sets * 30000).toLocaleString('ko-KR');
+  }
   const thumb = root.querySelector('.tcl-sketch');
   const dish = root.querySelector('.tcl-dishes');
   const catalog = root.querySelector('.tcl-store');
@@ -136,6 +145,19 @@
     if (focus && visible) {
       count(shot);
       if (node.classList.contains('tcl-always')) node.classList.add('is-ticking');
+      // Each step derives from the same scroll position, including reverse scroll.
+      if (node.matches('.tcl-comment,.tcl-sales,.tcl-broadcast')) {
+        const step = t < .18 ? 0 : t < .45 ? 1 : 2;
+        if (node.dataset.beat !== String(step)) {
+          node.dataset.beat = step;
+          if (node.classList.contains('tcl-broadcast')) showSale(step);
+        }
+      }
+    }
+    if (node.matches('.tcl-comment,.tcl-sales,.tcl-broadcast,.tcl-always')) {
+      // Keep the message, focal point and price steady. Only the footage zooms.
+      view.style.transform = 'none';
+      view.style.setProperty('--zoom', String(1 + .09*depth));
     }
     if (node.classList.contains('tcl-open')) {
       thumb.style.opacity = t<.48 ? '1' : '0';
@@ -212,6 +234,7 @@
       if (!on) {
         for (const s of shots) {
           s.node.inert=false;
+          delete s.node.dataset.beat;
           s.node.classList.remove('is-present');
           s.node.querySelectorAll('[style]').forEach(el=>{
             if (!el.closest('svg')) el.removeAttribute('style');
@@ -219,6 +242,7 @@
           s.node.removeAttribute('style');
           if (s.counter) s.counter.textContent=s.counter.dataset.filmCount;
         }
+        showSale(2);
         routes.forEach(el=>el.style.strokeDashoffset='0');
         root.querySelectorAll('video').forEach(v=>{v.pause();v.controls=v!==catalog;});
       } else root.querySelectorAll('video').forEach(v=>v.controls=false);

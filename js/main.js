@@ -470,13 +470,13 @@
         <h3>${escapeHtml(plan.name)}</h3>
         <p class="plan-price">${toManwon(priceFor(plan))}<span>/월 · ${escapeHtml(planState.vat)}</span></p>
         <div class="plan-volume">
-          <p>월 제작 영상 <strong>${videos}<span>편</span></strong></p>
+          <p>월 쇼츠 제작 <strong>${videos}<span>편</span></strong></p>
           <div class="plan-frames" aria-hidden="true">${'<i></i>'.repeat(videos)}</div>
           <p class="plan-reach">유튜브·틱톡·인스타그램<br>각 ${videos}편 게시 · 총 ${postings}건</p>
         </div>
         <ul class="plan-highlights">${service.highlights.map(line=>`<li>${escapeHtml(line)}</li>`).join('')}</ul>
         <details class="plan-more"><summary>매달 맡길 업무 자세히 보기</summary>
-          <p>영상은 한 편당 최대 60초. 같은 영상을 채널별로 제목과 설명을 바꿔 올립니다. 인스타그램 카드 월 ${plan.card_news}건은 별도로 제작합니다.</p>
+          <p>쇼츠 한 편은 최대 60초입니다. 같은 영상에 채널별로 제목과 설명을 달아 게시합니다.</p>
           <ul class="plan-features">${included.map(feature => `<li>${escapeHtml(feature)}</li>`).join('')}</ul>
           <p class="plan-exclusions">${escapeHtml(service.limit)}</p>
         </details>
@@ -529,7 +529,7 @@
   }
 
   if (planGrid && planTermToggle) {
-    fetch('/data/plans/current.json?v=20261215-5')
+    fetch('/data/plans/current.json?v=20261215-6')
       .then((response) => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
       .then((common) => {
         const plans = common.plans || {};

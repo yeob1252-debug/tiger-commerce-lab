@@ -7,12 +7,17 @@
   const smooth = n => { const t = clamp(n); return t * t * (3 - 2 * t); };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const short = matchMedia('(max-height:599px),(max-width:900px) and (orientation:landscape)');
-  const portrait = matchMedia('(max-width:900px),(max-aspect-ratio:10/11)');
+  // The approach and exit also get normal page travel. Reserve the longest
+  // uninterrupted reading time for the original reel in the middle.
+  const stops = {
+    'what-we-do': [0, .13, .375, .645, .875, 1],
+    'jang-case': [0, .51, 1],
+    'own-shop': [0, .295, .67, 1]
+  };
   const chapters = Array.from(root.querySelectorAll('.tcl-act'), el => ({
-    el, screen:el.firstElementChild, shots:Array.from(el.querySelectorAll('.tcl-shot'), node => ({
-      node, copy:node.querySelector('.tcl-copy'), view:node.querySelector('.tcl-view'),
-      counter:node.querySelector('[data-film-count]'), video:node.querySelector('video'),
-      cascade:[...node.querySelectorAll('.tcl-networks a')]
+    el, cuts:stops[el.id], screen:el.firstElementChild, shots:Array.from(el.querySelectorAll('.tcl-shot'), node => ({
+      node, view:node.querySelector('.tcl-view'),
+      counter:node.querySelector('[data-film-count]'), video:node.querySelector('video')
     }))
   }));
   const shots = chapters.flatMap(act => act.shots);
@@ -21,15 +26,13 @@
   const quantity = stream.querySelector('.tcl-revenue span b');
   // The broadcast is an illustration, not a sales counter or a transaction.
   function showSale(step) {
-    const sets = [0, 1, 2][step];
+    const sets = step;
     quantity.textContent = sets;
     amount.textContent = (sets * 30000).toLocaleString('ko-KR');
   }
   const thumb = root.querySelector('.tcl-sketch');
   const dish = root.querySelector('.tcl-dishes');
   const catalog = root.querySelector('.tcl-store');
-  const routes = [...root.querySelectorAll('.tcl-route')];
-  const map = root.querySelector('.tcl-map');
   const pause = root.querySelector('[data-film-pause]');
   const mute = root.querySelector('[data-film-mute]');
   const owner = pause.closest('.tcl-shot').querySelector('video');
@@ -49,10 +52,11 @@
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       player.append(frame);
       player.showModal();
+      schedule();
     });
     player.querySelector('button').addEventListener('click',()=>player.close());
     player.addEventListener('click',event=>{ if(event.target===player) player.close(); });
-    player.addEventListener('close',()=>player.querySelector('iframe')?.remove());
+    player.addEventListener('close',()=>{ player.querySelector('iframe')?.remove(); schedule(); });
   }
   const anchors = [];
   for (const act of chapters) {
@@ -63,8 +67,7 @@
         mark.className = 'tcl-marker';
         mark.setAttribute('aria-hidden','true');
         // Target the middle of the selected shot, not a fixed slide number.
-        const span = act.shots.length - .5;
-        const progress = clamp((i+.25)/span);
+        const progress = (act.cuts[i] + act.cuts[i+1]) / 2;
         act.el.prepend(mark);
         anchors.push({id:el.id,el,mark,act,progress});
       });
@@ -77,7 +80,7 @@
     const raw = el.dataset.filmCount, target = Number(raw);
     const start = performance.now();
     const tick = time => {
-      const t = clamp((time - start)/710);
+      const t = clamp((time - start)/560);
       if (!enabled || shot.node.inert || t >= 1) { el.textContent = raw; return; }
       el.textContent = (target * (1 - (1-t)**3)).toFixed(raw.includes('.') ? 1 : 0);
       requestAnimationFrame(tick);
@@ -124,70 +127,28 @@
     }
     controls();
   }
-  function compose(shot,index,last,t,visible) {
-    const {node,copy,view,cascade} = shot;
-    const enter = index===0 ? 1 : smooth((t+.22)/.40);
-    const leave = last ? 0 : smooth((t-.78)/.40);
-    const present = enter>0 && leave<1;
-    const focus = present && (index===0 || t>=0) && (last || t<1);
-    node.classList.toggle('is-present',present);
-    node.inert = !focus;
-    if (!present) return;
-    // Scroll selects a cut; a short timed dissolve always settles, even if
-    // the user parks the wheel exactly on the boundary between two shots.
-    node.style.opacity = (index===0 || t>=0) ? '1' : '0';
-    // The outgoing image stays opaque underneath a dissolving foreground.
-    const rise = (1-enter)*20 - leave*20;
-    const depth = clamp(t);
-    copy.style.transform = 'translateY('+rise+'px)';
-    copy.style.opacity = String(.93+.07*smooth(Math.min(enter,1-leave)));
-    view.style.transform = 'scale('+(1+(1-enter)*.09+depth*.05)+')';
-    if (focus && visible) {
-      count(shot);
-      if (node.classList.contains('tcl-always')) node.classList.add('is-ticking');
-      // Each step derives from the same scroll position, including reverse scroll.
-      if (node.matches('.tcl-comment,.tcl-sales,.tcl-broadcast')) {
-        const step = t < .18 ? 0 : t < .45 ? 1 : 2;
-        if (node.dataset.beat !== String(step)) {
-          node.dataset.beat = step;
-          if (node.classList.contains('tcl-broadcast')) showSale(step);
-        }
-      }
-    }
-    if (node.matches('.tcl-comment,.tcl-sales,.tcl-broadcast,.tcl-always')) {
-      // Keep the message, focal point and price steady. Only the footage zooms.
-      view.style.transform = 'none';
-      view.style.setProperty('--zoom', String(1 + .09*depth));
-    }
+  function compose(shot, active, depth, visible) {
+    const {node, view} = shot;
+    if (node.inert !== !active) node.inert = !active;
+    node.classList.toggle('is-present', active);
+    node.classList.toggle('is-on', active && visible);
+    if (!active) return;
+    if (visible) count(shot);
+    view.style.setProperty('--zoom', String(1 + .075 * smooth(depth)));
     if (node.classList.contains('tcl-open')) {
-      thumb.style.opacity = t<.48 ? '1' : '0';
-      view.style.transform = 'scale('+(1+depth*.12)+')';
+      thumb.style.opacity = depth < .46 ? '1' : '0';
     }
     if (node.classList.contains('tcl-market')) {
-      dish.style.transform = 'translate3d('+((1-depth)*12)+'%,'+((1-depth)*18)+'%,0) rotate('+((depth-1)*8)+'deg)';
+      dish.style.transform = 'translate3d('+((1-depth)*10)+'%,'+((1-depth)*12)+'%,0) rotate('+((depth-1)*6)+'deg)';
       catalog.style.transform = 'translateY('+(-depth*14)+'%) rotate(6deg)';
     }
-    if (node.classList.contains('tcl-delivery')) {
-      const lift=smooth((t+.1)/.52);
-      map.style.transform='scale('+(.58+lift*.42)+')';
-      map.style.opacity=String(lift);
-      routes.forEach((path,i)=>path.style.strokeDashoffset=String(1-smooth((t-.08-i*.048)/.44)));
-    }
-    cascade.forEach((item,i)=>{
-      const p=smooth((t+.10-i*.13)/.28);
-      item.style.opacity=String(p);
-      if (portrait.matches && item.matches('.tcl-networks a')) {
-        const logo = item.firstElementChild;
-        item.style.transform='none';
-        item.style.opacity=String(.55+.45*p);
-        const position = clamp((t+.09)/1.12)*3;
-        logo.style.opacity=String(smooth((position-i)/.24)*(1-smooth((position-i-.80)/.2)));
-        logo.style.transform='translate(-50%,-50%) scale('+(.82+clamp(position-i)*.18)+')';
-      } else {
-        item.firstElementChild?.removeAttribute('style');
-        item.style.transform='translateY('+((1-p)*26)+'px)';
+    if (node.classList.contains('tcl-broadcast')) {
+      const step = depth < .43 ? 1 : 2;
+      if (node.dataset.beat !== String(step)) {
+        node.dataset.beat = String(step);
+        showSale(step);
       }
-    });
+    }
   }
   function draw() {
     frame=0;
@@ -206,13 +167,13 @@
       if (rect.top>innerHeight*1.15 || rect.bottom < -innerHeight*.15) continue;
       const visible=rect.top<middle && rect.bottom>middle;
       const progress=clamp(-rect.top / Math.max(1,rect.height-act.screen.offsetHeight));
-      // Allow the first and last frames to share their dwell with the normal scroll.
-      const cursor=progress*(act.shots.length-.5)+.25;
-      const active=Math.floor(cursor);
-      act.shots.forEach((s,i)=>compose(s,i,i===act.shots.length-1,cursor-i,visible));
-      if (visible) next=act.shots[active].video;
+      const active = act.cuts.findIndex((cut, i) => i > 0 && progress < cut);
+      const index = active < 0 ? act.shots.length - 1 : active - 1;
+      const depth = clamp((progress-act.cuts[index]) / (act.cuts[index+1]-act.cuts[index]));
+      act.shots.forEach((s,i)=>compose(s,i===index,depth,visible));
+      if (visible) next=act.shots[index].video;
     }
-    setMedia(document.hidden ? null : next);
+    setMedia(document.hidden || player.open ? null : next);
   }
   function schedule(){ if (!frame) frame=requestAnimationFrame(draw); }
   function positionAnchors() {
@@ -235,7 +196,7 @@
         for (const s of shots) {
           s.node.inert=false;
           delete s.node.dataset.beat;
-          s.node.classList.remove('is-present');
+          s.node.classList.remove('is-present','is-on');
           s.node.querySelectorAll('[style]').forEach(el=>{
             if (!el.closest('svg')) el.removeAttribute('style');
           });
@@ -243,7 +204,6 @@
           if (s.counter) s.counter.textContent=s.counter.dataset.filmCount;
         }
         showSale(2);
-        routes.forEach(el=>el.style.strokeDashoffset='0');
         root.querySelectorAll('video').forEach(v=>{v.pause();v.controls=v!==catalog;});
       } else root.querySelectorAll('video').forEach(v=>v.controls=false);
       setMedia(null);
@@ -251,7 +211,7 @@
     }
     schedule();
   }
-  for (const mq of [reduce,short,portrait]) mq.addEventListener('change',layout);
+  for (const mq of [reduce,short]) mq.addEventListener('change',layout);
   addEventListener('scroll',schedule,{passive:true});
   addEventListener('resize',schedule,{passive:true});
   addEventListener('pageshow',schedule);

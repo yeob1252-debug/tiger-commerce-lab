@@ -460,7 +460,7 @@
         },
         PERFORMANCE: {
           lead:'방송으로 직접 팔고 싶다면',
-          highlights:['기획·코칭과 상품 최대 2개 개선', '판매행사 1개·라이브 월 1회', '사장님이 진행, 첫 방송은 함께'],
+          highlights:['기획·코칭과 상품 최대 2개 개선', '판매행사·라이브 각 월 1회', '사장님 직접 진행·첫 방송 함께'],
           limit:'플랫폼 1곳, 최대 60분. 사장님이 직접 진행하고 첫 방송은 함께합니다. 방문·장비 비용은 별도이며, 예고·재편집은 월 영상 수에 포함합니다.'
         }
       }[plan.id];
@@ -529,7 +529,7 @@
   }
 
   if (planGrid && planTermToggle) {
-    fetch('/data/plans/current.json?v=20261215-4')
+    fetch('/data/plans/current.json?v=20261215-5')
       .then((response) => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
       .then((common) => {
         const plans = common.plans || {};

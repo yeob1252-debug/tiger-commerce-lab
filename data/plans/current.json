@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "offer_revision": "2026-12-15-monthly-preview",
-  "_comment": "Homepage review candidate only. Previous signed contracts remain separate.",
+  "offer_revision": "2026-12-15-monthly",
+  "_comment": "Monthly homepage offer. Previous signed contracts remain separate.",
   "plans": {
     "default_term_months": 1,
     "continuation_term_months": 3,
@@ -59,7 +59,7 @@
         "sales_events_per_month": 1,
         "live_support_per_month": 1,
         "live_support_max_minutes": 60,
-        "live_role": "사장님 직접 진행 · 환경 구축·리허설·송출 지원 · 첫 방송 함께 진행"
+        "live_role": "사장님 직접 진행 · 방송 환경 구축·기획·리허설·송출 지원 · 첫 방송 함께 진행 · 실전 코칭"
       }
     ],
     "feature_rows": [
@@ -112,7 +112,7 @@
         ]
       },
       {
-        "label": "기존 판매처 상품 최대 2개 개선·할인 또는 쿠폰 행사 월 1개",
+        "label": "기존 판매처 상품 최대 2개 개선·할인 또는 쿠폰 행사 기획·운영 월 1회",
         "values": [
           false,
           false,
@@ -120,7 +120,7 @@
         ]
       },
       {
-        "label": "사장님 라이브 환경 구축·리허설·송출 지원 월 1회·최대 60분, 첫 방송 함께 진행",
+        "label": "라이브 방송 환경 구축·기획·리허설·송출 지원 월 1회, 최대 60분",
         "values": [
           false,
           false,
@@ -128,7 +128,7 @@
         ]
       },
       {
-        "label": "행사 및 제공된 주문 결과 점검",
+        "label": "사장님이 직접 진행하도록 실전 코칭·첫 방송 함께 진행 및 제공된 주문 결과 점검",
         "values": [
           false,
           false,

@@ -372,10 +372,9 @@
     $('#formTitle').textContent = config.title;
     $('#formDescription').textContent = config.description;
     if (context.plan && context.monthlyPrice) {
-      const planName = planState.items.find(item => item.id === context.plan)?.name || (context.plan === 'START' ? '첫 달 판매 기반 구축' : context.plan);
+      const planName = planState.items.find(item => item.id === context.plan)?.name || context.plan;
       $('#formDescription').textContent = `${planName} · ${context.monthlyPrice} · 월 운영 범위와 시작 준비를 확인합니다. 이후 3개월은 별도 동의·월별 결제입니다.`;
     }
-    if (context.sourceCTA === 'first-month-launch') $('#formDescription').textContent = '첫 달 150만원·VAT 별도. 대표 메뉴 1개·스마트스토어 1곳·SNS 3채널·영상 4편. 기존 정보를 참고해 착수 준비와 맡길 범위를 확인합니다.';
     setHiddenField('inquiryType', config.inquiry);
     setHiddenField('selectedDiagnosisField', mode === 'general' ? 'sns' : mode);
     setHiddenField('sourceSectionField', context.sourceSection || (mode === 'general' ? 'contact' : 'free-checks'));
@@ -410,7 +409,6 @@
     if (isCurrentOpen) closeFreeForm();
     else openForm(mode, { sourceSection: 'free-checks', sourceCTA: `free-${mode}` });
   }));
-  $$('[data-launch-consult]').forEach((button) => button.addEventListener('click', () => openForm('general', {sourceSection:'first-month',sourceCTA:'first-month-launch',option:'첫 달 판매 기반 구축 150만원·VAT 별도',planCta:'우리 메뉴 첫 달 진행안 받기'})));
   $$('[data-consult-open]').forEach((button) => button.addEventListener('click', () => openForm('general', { sourceSection: 'contact', sourceCTA: button.dataset.sourceCta || 'consult-open' })));
   $$('[data-intake-open="nationwide"]').forEach((button) => button.addEventListener('click', () => openForm('nationwide', { sourceSection: 'live-commerce', sourceCTA: 'live-commerce-nationwide' })));
 
@@ -425,69 +423,34 @@
   queueMicrotask(openLinkedConsultation);
 
   /* Plans */
-  const planGrid = $('#planGrid');
-  const planTermToggle = $('#planTermToggle');
-  const planVatLabel = $('#planVatLabel');
-  let planState = { term: 1, items: [], features: [], vat: 'VAT 별도' };
+  const comparison = $('#serviceComparison');
+  const planState = {term:1,items:[],vat:'VAT 별도'};
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const toManwon = (value) => `${Math.round(Number(value) / 10000)}만원`;
 
   function priceFor(plan) { return plan.prices?.[String(planState.term)] ?? plan.price_krw; }
-  function renderPlans() {
-    if (!planGrid) return;
-    const selectedIndex = [...planGrid.children].findIndex(card => card.classList.contains('is-current'));
-    planGrid.dataset.restorePlan = String(selectedIndex < 0 ? 1 : selectedIndex);
-    const entryPrice = document.querySelector('.plan-entry p strong');
-    const entryTerm = document.querySelector('.plan-entry>span');
-    const recommended = planState.items.find(p => p.id === 'GROWTH');
-    if (entryPrice && recommended) entryPrice.textContent = String(Math.round(priceFor(recommended) / 10000));
-    if (entryTerm) entryTerm.textContent = `첫 1개월 유료 운영 · ${planState.vat}`;
-    planGrid.innerHTML = planState.items.map((plan, index) => {
-      const included = planState.features.filter((row) => row.values[index]).map((row) => row.label);
-      const highlight = plan.id === 'GROWTH';
-      const videos = Number(plan.shorts);
-      const postings = videos * 3;
-      const service = {
-        BASIC: {
-          lead:'찍어둔 영상이 있다면',
-          highlights:['매장 제공 영상 편집·게시', '기존 주문 링크 확인', '게시 목록·반응 요약 월 1회'],
-          limit:'촬영 코칭·댓글 응대·상품 수정·정기 상담·라이브는 포함하지 않습니다.'
-        },
-        GROWTH: {
-          lead:'무엇을 찍을지 고민이라면',
-          highlights:['촬영 목록 기획·코칭 월 1회', '댓글 확인 주 2회·상품 1개 개선', '월간 분석·상담 30분'],
-          limit:'촬영은 매장에서 진행합니다. 판매 행사와 라이브 지원은 300만원 상품에 포함됩니다.'
-        },
-        PERFORMANCE: {
-          lead:'방송으로 직접 팔고 싶다면',
-          highlights:['기획·코칭과 상품 최대 2개 개선', '판매행사·라이브 각 월 1회', '사장님 직접 진행·첫 방송 함께'],
-          limit:'플랫폼 1곳, 최대 60분. 사장님이 직접 진행하고 첫 방송은 함께합니다. 방문·장비 비용은 별도이며, 예고·재편집은 월 영상 수에 포함합니다.'
-        }
-      }[plan.id];
-      return `<article class="plan-card${highlight ? ' is-highlight' : ''}" data-plan-card="${escapeHtml(plan.id)}">
-        ${highlight ? '<span class="plan-badge">TIGER 추천</span>' : ''}
-        <p class="plan-purpose">${escapeHtml(service.lead)}</p>
-        <h3>${escapeHtml(plan.name)}</h3>
-        <p class="plan-price">${toManwon(priceFor(plan))}<span>/월 · ${escapeHtml(planState.vat)}</span></p>
-        <div class="plan-volume">
-          <p>월 쇼츠 제작 <strong>${videos}<span>편</span></strong></p>
-          <div class="plan-frames" aria-hidden="true">${'<i></i>'.repeat(videos)}</div>
-          <p class="plan-reach">유튜브·틱톡·인스타그램<br>각 ${videos}편 게시 · 총 ${postings}건</p>
-        </div>
-        <ul class="plan-highlights">${service.highlights.map(line=>`<li>${escapeHtml(line)}</li>`).join('')}</ul>
-        <details class="plan-more"><summary>매달 맡길 업무 자세히 보기</summary>
-          <p>쇼츠 한 편은 최대 60초입니다. 같은 영상에 채널별로 제목과 설명을 달아 게시합니다.</p>
-          <ul class="plan-features">${included.map(feature => `<li>${escapeHtml(feature)}</li>`).join('')}</ul>
-          <p class="plan-exclusions">${escapeHtml(service.limit)}</p>
-        </details>
-        <button type="button" class="button ${highlight ? 'button-primary' : 'button-ghost'}" data-plan-consult="${escapeHtml(plan.id)}">${escapeHtml(plan.cta_label)}</button>
-      </article>`;
-    }).join('');
-    $$('[data-plan-consult]', planGrid).forEach((button) => button.addEventListener('click', () => {
-      const plan = planState.items.find((item) => item.id === button.dataset.planConsult);
-      if (!plan) return;
-      openForm('general', { sourceSection: 'plans', sourceCTA: `plan-${plan.id}`, plan: plan.id, term: planState.term, monthlyPrice: `${toManwon(priceFor(plan))}/월 · ${planState.vat}`, planCta: plan.cta_label });
+  function bindPlans() {
+    if (!comparison) return;
+    const buttons = [...comparison.querySelectorAll('[data-plan-consult]')];
+    planState.items = buttons.map((button, i) => ({
+      id: button.dataset.planConsult,
+      name: comparison.tHead.rows[0].cells[i+1].textContent.trim(),
+      price_krw: Number(comparison.querySelector('.brand-rate').cells[i+1].querySelector('b').textContent) * 10000,
+      cta_label: button.textContent.trim(),
     }));
+    buttons.forEach((button, i) => button.addEventListener('click', () => {
+      const plan = planState.items[i];
+      openForm('general', { sourceSection:'plans', sourceCTA:'plan-' + plan.id,
+        plan:plan.id, term:1, monthlyPrice:toManwon(priceFor(plan)) + '/월 · ' + planState.vat,
+        option:plan.name, planCta:plan.cta_label });
+    }));
+    if ('IntersectionObserver' in window) {
+      const highlight = new IntersectionObserver(entries => {
+        for (const entry of entries) entry.target.classList.toggle('in-view',entry.isIntersecting);
+      }, {rootMargin:'0px 0px -14% 0px'});
+      for (const row of comparison.tBodies[0].rows) highlight.observe(row);
+    }
+    restoreProposalPlanInterest();
   }
 
   let proposalPlanRestored = false;
@@ -528,24 +491,7 @@
     if (storeName && businessName && !storeName.value) storeName.value = businessName;
   }
 
-  if (planGrid && planTermToggle) {
-    fetch('/data/plans/current.json?v=20261215-6')
-      .then((response) => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
-      .then((common) => {
-        const plans = common.plans || {};
-        planState = { term: plans.default_term_months || 1, items: plans.items || [], features: plans.feature_rows || [], vat: plans.vat_label || 'VAT 별도' };
-        planTermToggle.innerHTML = (plans.terms || []).map((term) => `<button type="button" data-plan-term="${term.months}" class="${term.months === planState.term ? 'is-active' : ''}" aria-pressed="${term.months === planState.term}">${escapeHtml(term.label)}</button>`).join('');
-        $$('[data-plan-term]', planTermToggle).forEach((button) => button.addEventListener('click', () => {
-          planState.term = Number(button.dataset.planTerm);
-          $$('[data-plan-term]', planTermToggle).forEach((item) => { const active = item === button; item.classList.toggle('is-active', active); item.setAttribute('aria-pressed', String(active)); });
-          renderPlans();
-        }));
-        if (planVatLabel) planVatLabel.textContent = `월 이용료 · ${planState.vat}`;
-        renderPlans();
-        restoreProposalPlanInterest();
-      })
-      .catch((error) => { console.error('요금제 데이터를 불러오지 못했습니다.', error); planGrid.innerHTML = '<p>요금제 정보를 불러오지 못했습니다. 상담 시 확인해 주세요.</p>'; });
-  }
+  bindPlans();
 
   /* Operation showcase */
   const operationData = {
@@ -751,8 +697,7 @@
         diagnosisForm.reset();
         configureFields(activeFormMode || 'general');
         const config = FORM_MODES[activeFormMode || 'general'];
-        if (context.sourceCTA === 'first-month-launch') $('#formDescription').textContent = '첫 달 150만원·VAT 별도. 대표 메뉴 1개·스마트스토어 1곳·SNS 3채널·영상 4편. 기존 정보를 참고해 착수 준비와 맡길 범위를 확인합니다.';
-    setHiddenField('inquiryType', config.inquiry);
+        setHiddenField('inquiryType', config.inquiry);
       })
       .catch(() => { formStatus.textContent = '전송에 실패했습니다. 잠시 후 다시 시도해주세요.'; formStatus.className = 'form-status is-error'; })
       .finally(() => { submitButton.disabled = false; });

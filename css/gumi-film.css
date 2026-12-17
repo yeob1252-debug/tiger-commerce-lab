@@ -102,7 +102,7 @@
 .tcl-shot[inert]{pointer-events:none}
 .tcl-film.is-cut .tcl-act{height:calc(var(--s) * 3.48)}
 .tcl-film.is-cut #jang-case{height:calc(var(--s) * 2.44)}
-.tcl-film.is-cut .tcl-commerce{height:calc(var(--s) * 3.12)}
+.tcl-film.is-cut .tcl-commerce{height:calc(var(--s) * 3.94)}
 .is-cut .tcl-screen{position:sticky;top:0;height:var(--s);overflow:clip;isolation:isolate}
 .is-cut .tcl-shot{position:absolute;inset:0;min-height:0;visibility:hidden;opacity:0}
 .is-cut .tcl-shot.is-present{z-index:1;visibility:visible;opacity:1;animation:tcl-dissolve .58s cubic-bezier(.33,.03,.22,1)}

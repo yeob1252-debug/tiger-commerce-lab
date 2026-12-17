@@ -12,7 +12,7 @@
   const stops = {
     'what-we-do': [0, .13, .375, .645, .875, 1],
     'jang-case': [0, .51, 1],
-    'own-shop': [0, .295, .67, 1]
+    'own-shop': [0, .21, .525, .775, 1]
   };
   const chapters = Array.from(root.querySelectorAll('.tcl-act'), el => ({
     el, cuts:stops[el.id], screen:el.firstElementChild, shots:Array.from(el.querySelectorAll('.tcl-shot'), node => ({
@@ -37,24 +37,6 @@
   const mute = root.querySelector('[data-film-mute]');
   const owner = pause.closest('.tcl-shot').querySelector('video');
   let frame = 0, enabled, playing, manualPause = false;
-  // Load Instagram's actual player only near this story. A detached iframe
-  // cannot keep playing off screen. The post link also works without JS.
-  const post = root.querySelector('[data-reel-embed]');
-  const jang = post.closest('.tcl-shot');
-  let player;
-  function mountReel(show) {
-    if (!show || document.hidden) {
-      player?.remove();
-      player = null;
-    } else if (!player) {
-      player = document.createElement('iframe');
-      player.title = '장지녕 인스타그램 첫 릴스 · 굴무침';
-      player.src = post.dataset.reelEmbed;
-      player.allow = 'autoplay; fullscreen; picture-in-picture';
-      player.referrerPolicy = 'strict-origin-when-cross-origin';
-      post.append(player);
-    }
-  }
   const anchors = [];
   for (const act of chapters) {
     act.shots.forEach(({node},i) => {
@@ -132,7 +114,6 @@
   root.addEventListener('animationend', event => {
     if (event.animationName !== 'tcl-linger') return;
     event.target.classList.remove('is-outgoing');
-    if (event.target === jang) schedule();
   });
   function compose(shot, active, depth, visible) {
     const {node, view} = shot;
@@ -149,6 +130,12 @@
       dish.style.transform = 'translate3d('+((1-depth)*10)+'%,'+((1-depth)*12)+'%,0) rotate('+((depth-1)*6)+'deg)';
       catalog.style.transform = 'translateY('+(-depth*14)+'%) rotate(6deg)';
     }
+    if (node.classList.contains('tcl-library')) {
+      // One continuous feed. Reverse scroll removes the latest tiles first.
+      node.style.setProperty('--audience',smooth(depth * 1.8).toFixed(3));
+      node.dataset.tiles = String(1 + Math.floor(clamp(depth * 1.95) * 5));
+      node.dataset.reply = depth < .45 ? 'none' : depth < .61 ? 'question' : 'answered';
+    }
     if (node.classList.contains('tcl-broadcast')) {
       const step = depth < .43 ? 1 : 2;
       if (node.dataset.beat !== String(step)) {
@@ -159,15 +146,11 @@
   }
   function draw() {
     frame=0;
-    let next, reelNearby = false;
+    let next;
     const middle=innerHeight*.5;
     for (const act of chapters) {
       if (!enabled) {
         for (const s of act.shots) {
-          if (s.node === jang) {
-            const box = s.view.getBoundingClientRect();
-            reelNearby = box.top < innerHeight && box.bottom > 0;
-          }
           if (!s.video) continue;
           const rect = s.view.getBoundingClientRect();
           if (rect.top < innerHeight && rect.bottom > 0) next = s.video;
@@ -188,10 +171,9 @@
         act.current = index;
       }
       act.shots.forEach((s,i)=>compose(s,i===index,depth,visible));
-      if (act.shots[index].node === jang && rect.top < innerHeight && rect.bottom > 0) reelNearby = true;
+
       if (visible) next=act.shots[index].video;
     }
-    mountReel(reelNearby || jang.classList.contains("is-outgoing"));
     setMedia(document.hidden ? null : next);
   }
   function schedule(){ if (!frame) frame=requestAnimationFrame(draw); }
@@ -236,7 +218,7 @@
   addEventListener('resize',schedule,{passive:true});
   addEventListener('pageshow',schedule);
   document.addEventListener('visibilitychange',()=>{
-    if (document.hidden) { setMedia(null); mountReel(false); }
+    if (document.hidden) { setMedia(null); }
     else schedule();
   });
   new ResizeObserver(()=>{positionAnchors();schedule();}).observe(root);

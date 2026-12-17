@@ -179,7 +179,16 @@
       }
       act.shots.forEach((s,i)=>compose(s,i===index,depth,visible));
 
-      if (visible) next=act.shots[index].video;
+      if (visible) {
+        const shot=act.shots[index];
+        next=shot.video;
+        // Fetch only the upcoming cut, without starting playback or seeking.
+        // In particular the original reel otherwise starts its 5 MB request on entry.
+        if (!document.hidden && !navigator.connection?.saveData) {
+          const upcoming=shots[shots.indexOf(shot)+1]?.video;
+          if (upcoming && upcoming.preload==='none') upcoming.preload='auto';
+        }
+      }
     }
     setMedia(document.hidden ? null : next);
   }

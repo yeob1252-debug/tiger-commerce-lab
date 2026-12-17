@@ -123,6 +123,9 @@
     if (!active) return;
     if (visible) count(shot);
     view.style.setProperty('--zoom', String(1 + .075 * smooth(depth)));
+    if (node.classList.contains('tcl-jang')) {
+      view.style.setProperty('--drift', (smooth(depth) - .5).toFixed(3));
+    }
     if (node.classList.contains('tcl-open')) {
       thumb.style.opacity = depth < .46 ? '1' : '0';
     }
@@ -158,16 +161,20 @@
         continue;
       }
       const rect=act.el.getBoundingClientRect();
-      if (rect.top>innerHeight*1.15 || rect.bottom < -innerHeight*.15) continue;
-      const visible=rect.top<middle && rect.bottom>middle;
-      const progress=clamp(-rect.top / Math.max(1,rect.height-act.screen.offsetHeight));
+      if (rect.top>innerHeight*1.15 || rect.bottom < -innerHeight*.15) {
+        // A scrollbar drag can skip the whole act; do not replay a stale cut on return.
+        act.shots[act.current]?.node.classList.remove('is-on');
+        continue;
+      }
+      const visible=rect.top<=middle && rect.bottom>middle;
+      const progress=clamp(-rect.top / Math.max(1,rect.height-act.screen.getBoundingClientRect().height));
       const active = act.cuts.findIndex((cut, i) => i > 0 && progress < cut);
       const index = active < 0 ? act.shots.length - 1 : active - 1;
       const depth = clamp((progress-act.cuts[index]) / (act.cuts[index+1]-act.cuts[index]));
       if (act.current !== index) {
         const previous = act.shots[act.current];
         for (const s of act.shots) s.node.classList.remove('is-outgoing');
-        if (visible && previous) previous.node.classList.add('is-outgoing');
+        if (visible && previous && previous.node.classList.contains("is-on")) previous.node.classList.add('is-outgoing');
         act.current = index;
       }
       act.shots.forEach((s,i)=>compose(s,i===index,depth,visible));
@@ -180,7 +187,7 @@
   function positionAnchors() {
     if (!enabled) return;
     for (const {mark,act,progress} of anchors) {
-      const travel = act.el.offsetHeight - act.screen.offsetHeight;
+      const travel = act.el.getBoundingClientRect().height - act.screen.getBoundingClientRect().height;
       mark.style.top = Math.round(travel*progress)+'px';
     }
   }

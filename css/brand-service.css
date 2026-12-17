@@ -96,10 +96,11 @@
 .tcl-audience span:last-child{color:var(--warm)}
 .tcl-audience i{position:relative;height:2px;flex:1;background:#ffce8130}
 .tcl-audience i:after{position:absolute;content:'';inset:0;background:linear-gradient(90deg,#a58359,#ffd88b);transform:scaleX(var(--audience,1));transform-origin:left;box-shadow:0 0 12px #ffb14f59}
-.tcl-film .tcl-jang .tcl-post{aspect-ratio:9/16;width:auto;max-width:96%}
+#siteHeader .brand img{height:100%;object-fit:contain;object-position:left center}
+@media(min-width:901px){#siteHeader .brand{height:54px;width:178px}}
 .tcl-post video{object-fit:contain}
 @media(max-width:900px),(max-aspect-ratio:10/11){
- .tcl-film.is-cut .tcl-library{padding-top:48svh;--split:51%}
+ .tcl-film.is-cut .tcl-library{padding-top:48dvh;--split:51%}
  .tcl-library .tcl-reels{padding-top:72px}
  .tcl-film .tcl-audience p{margin-top:.8em}
  .tcl-audience{font-size:clamp(15px,2.28svh,24px)}

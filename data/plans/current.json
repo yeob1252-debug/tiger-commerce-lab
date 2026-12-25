@@ -1,6 +1,6 @@
 {
-  "schema_version": 3,
-  "offer_revision": "2026-12-17-brand-channel",
+  "schema_version": 4,
+  "offer_revision": "2026-12-25-sns59",
   "_comment": "Monthly homepage offer. Previous signed contracts remain separate.",
   "plans": {
     "default_term_months": 1,
@@ -16,70 +16,53 @@
     ],
     "items": [
       {
-        "id": "STARTER",
-        "name": "스타터",
-        "price_krw": 990000,
+        "id": "SNS59",
+        "name": "매장 SNS 운영",
+        "price_krw": 590000,
         "prices": {
-          "1": 990000
+          "1": 590000
         },
         "shorts": 3,
         "card_news": 0,
-        "desire": "신규 고객 유입",
-        "cta_label": "스타터 상담",
+        "posts": 9,
+        "cta_label": "월 59만원 상담하기",
+        "desire": "영상을 본 손님을 매장 방문과 주문으로 연결",
         "sales_events_per_month": 0
-      },
-      {
-        "id": "EXPAND",
-        "name": "확장",
-        "price_krw": 1990000,
-        "prices": {
-          "1": 1990000
-        },
-        "shorts": 6,
-        "card_news": 0,
-        "desire": "온라인 매출 확대",
-        "cta_label": "확장 상담",
-        "sales_events_per_month": 1
       }
     ],
     "feature_rows": [
       {
-        "label": "채널 개설·관리",
+        "label": "메뉴별 기획·촬영 안내",
         "values": [
-          true,
           true
         ]
       },
       {
-        "label": "콘텐츠 기획",
+        "label": "숏폼 3편 편집·썸네일",
         "values": [
-          true,
           true
         ]
       },
       {
-        "label": "업로드·댓글 관리",
+        "label": "3개 채널별 문구·총 9회 게시",
         "values": [
-          true,
           true
         ]
       },
       {
-        "label": "판매 전략 기획",
+        "label": "기존 링크 1개 연결",
         "values": [
-          false,
           true
         ]
       },
       {
-        "label": "온라인 판매행사",
+        "label": "월간 운영 리포트",
         "values": [
-          false,
           true
         ]
       }
     ],
-    "custom_quote": "스토어 심층 진단·구축, 자사몰 신규 제작·리뉴얼, 라이브커머스 구축은 선택 견적",
+    "custom_quote": "메타 광고 기획·운영과 추가 범위는 별도 견적",
     "common": {
       "channels": [
         "인스타그램",
@@ -88,10 +71,10 @@
       ],
       "unique_video_duration_max_seconds": 60,
       "revision_rounds_per_draft": 1,
-      "source_footage": "매장에서 촬영 원본 제공 · 월 2회 취합 · 총 30분 이내",
-      "initial_setup": "매장 명의 SNS 개설 또는 기존 계정 정비",
-      "monthly_plan": "월 주제·촬영 목록·게시 일정 1회",
-      "posting": "동일 기본 영상 3채널 게시; 채널별 제목·설명 조정",
+      "source_footage": "매장 촬영 원본 월 1회 취합 · 보완 1회 · 합계 30분 이내",
+      "initial_setup": "3개월 계약 시 SNS 3개 채널 개설 지원·프로필 기본 설정비 면제. 1개월 신규 설정은 사전 견적.",
+      "monthly_plan": "메뉴와 이야기 선정 · 촬영 장면, 각도, 대사 안내",
+      "posting": "같은 숏폼 3편을 인스타그램 릴스, 유튜브 쇼츠, 틱톡에 채널별 문구로 게시",
       "ownership": "계정은 고객 명의, 계약 제작 완성본 제공. 음원·폰트는 사용허락 범위 적용.",
       "excluded": [
         "라이브 방송 환경 구축·첫 방송 지원",
@@ -104,15 +87,116 @@
         "상시 DM·주문·환불 CS",
         "인허가 대행"
       ],
-      "comments": "주 2회 확인 · 일반 답변 월 최대 20건",
-      "live_option": "사장님 직접 진행 · 방송 환경 세팅과 리허설 · 첫 방송 함께 진행 · 이후 방송 대행 제외"
+      "comments": "고객 반응을 분석하며 댓글·메시지 답변 대행은 제외",
+      "live_option": "초기 설정과 원격 합동 방송은 각각 선택",
+      "link": "기존 플레이스·예약·문의·주문 링크 중 1개",
+      "report": "인기 영상과 고객 반응, 다음 달 방향"
     },
     "contract_terms": [
-      "두 상품 모두 첫 달부터 채널 개설·관리 포함.",
+      "3개월 계약 시 SNS 3개 채널 개설 지원·프로필 기본 설정비 면제. 1개월 신규 설정은 사전 견적.",
       "첫 달 종료 후 동의한 경우만 이후 3개월 별도 계약·월별 결제. 자동 연장·상향 없음.",
       "고객 명의 계정·정산된 완성본 제공. 음악·폰트는 사용허락 범위 적용.",
       "계약·입금·자료·권한·판매 준비를 확인하고 착수일 합의. 해지·정산은 계약 명시.",
-      "조회수·매출·인허가 승인 보장 없음."
+      "조회수·매출·인허가 승인 보장 없음.",
+      "타이거의 오류는 무상 수정. 재촬영·기획 변경은 별도 협의."
+    ],
+    "options": [
+      {
+        "id": "shoot",
+        "name": "숏폼 추가 제작",
+        "unit": "편당",
+        "price_krw": 200000,
+        "minimum": false,
+        "scope": "기존 촬영본으로 추가 편집"
+      },
+      {
+        "id": "visit",
+        "name": "방문 촬영·현장 교육",
+        "unit": "회당",
+        "price_krw": 390000,
+        "minimum": false,
+        "scope": "근거리 기준 · 장거리 출장비 별도"
+      },
+      {
+        "id": "brand",
+        "name": "브랜드 기획·디자인",
+        "unit": "",
+        "price_krw": 190000,
+        "minimum": true,
+        "scope": "작업 범위에 따라 견적"
+      },
+      {
+        "id": "smart",
+        "name": "스마트스토어 입점 지원",
+        "unit": "",
+        "price_krw": 150000,
+        "minimum": false,
+        "scope": "입점 신청과 기본 설정 지원"
+      },
+      {
+        "id": "page",
+        "name": "상세페이지 제작",
+        "unit": "1종",
+        "price_krw": 290000,
+        "minimum": true,
+        "scope": "상품 1종 기준"
+      },
+      {
+        "id": "item",
+        "name": "상품 등록",
+        "unit": "1종",
+        "price_krw": 50000,
+        "minimum": false,
+        "scope": "제공받은 상품 정보로 등록"
+      },
+      {
+        "id": "mall",
+        "name": "자사몰 제작",
+        "unit": "",
+        "price_krw": 990000,
+        "minimum": true,
+        "scope": "기본형 · 상품 1종 등록 포함"
+      },
+      {
+        "id": "kakao",
+        "name": "카카오톡 채널 개설",
+        "unit": "",
+        "price_krw": 100000,
+        "minimum": false,
+        "scope": "채널 개설과 기본 설정"
+      },
+      {
+        "id": "operate",
+        "name": "판매처 운영",
+        "unit": "월",
+        "price_krw": 490000,
+        "minimum": false,
+        "scope": "판매처 1곳 · 상품 최대 2종 · 할인·특가·단골 행사 중 월 1회"
+      },
+      {
+        "id": "live",
+        "name": "라이브 방송 초기 설정",
+        "unit": "1곳",
+        "price_krw": 190000,
+        "minimum": false,
+        "scope": "방송 채널 1곳 기준"
+      },
+      {
+        "id": "joint",
+        "name": "와이비와 합동 라이브",
+        "unit": "회당",
+        "price_krw": 390000,
+        "minimum": false,
+        "scope": "사전 기획 포함 · 원격 60분"
+      },
+      {
+        "id": "ads",
+        "name": "메타 광고 기획·운영",
+        "unit": "별도 견적",
+        "price_krw": null,
+        "minimum": false,
+        "scope": "광고 매체비 별도"
+      }
     ]
   }
 }

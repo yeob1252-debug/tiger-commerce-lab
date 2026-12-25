@@ -423,7 +423,7 @@
   queueMicrotask(openLinkedConsultation);
 
   /* Plans */
-  const comparison = $('#serviceComparison');
+  const comparison = $('#snsOffer');
   const planState = {term:1,items:[],vat:'VAT 별도'};
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const toManwon = (value) => `${Math.round(Number(value) / 10000)}만원`;
@@ -434,8 +434,8 @@
     const buttons = [...comparison.querySelectorAll('[data-plan-consult]')];
     planState.items = buttons.map((button, i) => ({
       id: button.dataset.planConsult,
-      name: comparison.tHead.rows[0].cells[i+1].textContent.trim(),
-      price_krw: Number(comparison.querySelector('.brand-rate').cells[i+1].querySelector('b').textContent) * 10000,
+      name: button.dataset.label,
+      price_krw: Number(button.dataset.rate),
       cta_label: button.textContent.trim(),
     }));
     buttons.forEach((button, i) => button.addEventListener('click', () => {
@@ -448,7 +448,7 @@
       const highlight = new IntersectionObserver(entries => {
         for (const entry of entries) entry.target.classList.toggle('in-view',entry.isIntersecting);
       }, {rootMargin:'0px 0px -14% 0px'});
-      for (const row of comparison.tBodies[0].rows) highlight.observe(row);
+      for (const row of comparison.querySelectorAll('[data-rate-row]')) highlight.observe(row);
     }
     restoreProposalPlanInterest();
   }

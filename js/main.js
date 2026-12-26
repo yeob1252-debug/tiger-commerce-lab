@@ -347,6 +347,7 @@
   }
 
   function summaryFor(ctx) {
+    if (ctx.quoteSummary) return ctx.quoteSummary+'\n'+(ctx.selectedNames || '기본 운영')+'\n상담 신청만 진행되며 결제는 없습니다.';
     const choice=(ctx.option || '매장 SNS 운영').split(' / ');
     const topic=choice[1] ? choice[1]+' 상담' : choice[0];
     const extra=choice.length>2 ? '선택 서비스는 '+choice.slice(2).join(', ')+'입니다. 일회성 비용은 따로 안내합니다.' : '계약이나 결제 없이 먼저 물어보세요.';
@@ -368,7 +369,8 @@
     replyMode(mode);
     if (!formShell || !diagnosisForm) return;
     const config = FORM_MODES[mode] || FORM_MODES.general;
-    const targetSlot = mode === 'general' ? consultSlot : $(`[data-form-slot="${mode}"]`);
+    const inPrice = mode === 'general' && context.sourceSection==='plans' && !!$('#planFormSlot');
+    const targetSlot = mode === 'general' ? (inPrice ? $('#planFormSlot') : consultSlot) : $(`[data-form-slot="${mode}"]`);
     if (!targetSlot) return;
     if (activeFormMode && activeFormMode !== mode) delete diagnosisForm.dataset.pendingLeadId;
     activeFormMode = mode;
@@ -382,6 +384,11 @@
       button?.setAttribute('aria-expanded', 'true');
       const icon = button ? $('span', button) : null;
       if (icon) icon.textContent = '×';
+    }
+    if ($('#planFormSlot')) {
+      $('#snsOffer').dispatchEvent(new CustomEvent('tiger:price-form',{detail:inPrice}));
+      $('#planFormSlot').hidden=!inPrice;
+      $('#mAsk').setAttribute('aria-expanded',String(inPrice));
     }
     targetSlot.appendChild(formShell);
     formShell.hidden = false;
@@ -408,12 +415,21 @@
     if (label) label.textContent = mode === 'place' ? '플레이스 무료점검 신청하기' : mode === 'nationwide' ? '온라인판매 가능성 점검 신청하기' : '상담 신청하기';
     if (formStatus) { formStatus.textContent = ''; formStatus.className = 'form-status'; }
     updateMobileCta();
-    window.setTimeout(() => scrollToElement(formShell), 40);
+    window.setTimeout(() => {
+      if(formShell.hidden) return;
+      if(inPrice) $('#editQuote').focus({preventScroll:true});
+      scrollToElement(inPrice ? targetSlot : formShell);
+    }, 40);
   }
 
   function closeFreeForm() {
     if (!formShell || !consultSlot) return;
     formShell.hidden = true;
+    if ($('#planFormSlot')) {
+      $('#snsOffer').dispatchEvent(new CustomEvent('tiger:price-form',{detail:false}));
+      $('#planFormSlot').hidden=true;
+      $('#mAsk').setAttribute('aria-expanded','false');
+    }
     consultSlot.appendChild(formShell);
     collapseFreeCards();
     document.body.classList.remove('form-open');
@@ -450,46 +466,95 @@
   function bindPlans() {
     if (!comparison) return;
     const root = comparison, c = selector => root.querySelector(selector);
-    const baseButton = c('[data-plan-consult]');
-    const plan = {id:baseButton.dataset.planConsult,name:baseButton.dataset.label,
-      prices:{"1": 590000, "3": 590000, "6": 550000, "12": 520000},price_krw:590000,cta_label:baseButton.textContent.trim()};
+    const ask = c('#mAsk'), dialog = c('#priceBreakdown');
+    const optional=$('#planQuestions');
+    const more=$('#fieldsetGeneral'), note=$('#message').closest('.form-row');
+    const online=$('#onlineSales').closest('details');
+    const fields = [online, more, note];
+    const storeInput=$('#storeName'), originalHint=storeInput.placeholder;
+    const anchors=fields.map(f=>{const marker=document.createComment('optional field');f.before(marker);return marker});
+    root.addEventListener('tiger:price-form',event=>{
+      const active=event.detail;
+      storeInput.placeholder=active?'예) 우리식당':originalHint;
+      if (active) {
+        optional.append(...fields);
+        optional.hidden=false;
+      } else {
+        fields.forEach((f,i)=>anchors[i].after(f));
+        optional.hidden=true;
+      }
+    });
+    const periods = Array.from(root.querySelectorAll('[data-period]'));
+    const options = Array.from(root.querySelectorAll('[data-addon]'));
+    const plan = { id:ask.dataset.planConsult, name:ask.dataset.label,
+      prices:Object.fromEntries(periods.map(b=>[b.dataset.period, Number(b.dataset.rate)])),
+      price_krw:Number(ask.dataset.rate), cta_label:ask.textContent.trim() };
     planState.items = [plan];
     const goals = {
-      visit:['menu.jpg','대표 메뉴 한 상','처음 오면 뭘 시켜야 해요?','가장 많이 찾는 메뉴를 한 상에 차려 보여주고, 영상에서 매장 위치를 찾기 쉽게 연결합니다.','네이버 플레이스'],
-      order:['shipping.webp','아이스박스로 포장하는 장면','택배로 받으면 뭐가 들어 있나요?','한 팩의 양과 포장을 보여줍니다. 판매 준비가 끝나면 기존 주문 페이지로 연결합니다.','기존 주문 페이지'],
-      reserve:['filming.jpg','음식 촬영 장면','둘이 가면 어떻게 시키면 돼요?','두 사람이 먹는 구성을 보여주고 예약할 곳이나 가능한 날짜를 물어볼 곳으로 연결합니다.','예약 또는 문의']
+      visit:['r7/menu.jpg','처음 오면 뭘 시켜야 해요?','대표 메뉴 한 상을 보여주고 네이버 플레이스로 연결합니다.'],
+      order:['gumi/shipping.webp','택배로 받으면 뭐가 들어 있나요?','한 팩의 양과 포장을 보여주고 판매 준비가 되면 기존 주문 페이지로 연결합니다.'],
+      reserve:['r7/filming.jpg','둘이 가면 어떻게 시키면 돼요?','두 사람이 먹을 메뉴를 보여주고 예약이나 문의가 가능한 곳으로 연결합니다.']
     };
-    let goal = '매장 방문', interacted=false;
+    let goal = '', interacted = false;
     const money = n => n.toLocaleString('ko-KR')+'원';
-    const selected = () => Array.from(root.querySelectorAll('[data-addon]:checked'));
-    const line = (title,value) => '<div><span>'+escapeHtml(title)+'</span><b>'+escapeHtml(value)+'</b></div>';
-    const price = () => priceFor(plan);
-    const fee = list => price()+list.filter(el=>el.value==='operate').reduce((v,e)=>v+Number(e.dataset.rate),0);
-    const desc = list => [plan.name,goal,...list.map(e=> e.value==='item' && c('#mx-mall').checked?'추가 상품 등록':e.dataset.label)].join(' / ');
-    const info = () => ({
-      sourceSection:'plans', sourceCTA:'plan-'+plan.id, plan:plan.id, term:planState.term,
-      monthlyPrice:'월 '+toManwon(fee(selected()))+' (부가세 별도)', option:desc(selected()), planCta:plan.cta_label
-    });
+    const gross = n => money(Math.round(n * 1.1));
+    const line = (title, value) => '<div><span>'+escapeHtml(title)+'</span><b>'+escapeHtml(value)+'</b></div>';
+    const label = e => e.value==='item' && c('#mx-mall').checked ? '추가 상품 등록' : e.dataset.label;
+    function quote() {
+      const base = priceFor(plan);
+      const chosen = options.filter(e=>e.checked);
+      const recurring = chosen.filter(e=>e.dataset.billing==='monthly');
+      const oneTime = chosen.filter(e=>e.dataset.billing==='once');
+      const sum = rows => rows.reduce((v,e)=>v+Number(e.dataset.rate),0);
+      const monthly = base + sum(recurring), once = sum(oneTime);
+      const from = oneTime.some(e=>e.hasAttribute('data-minimum')) ? '부터' : '';
+      const unknown = chosen.filter(e=>e.dataset.billing==='quote');
+      const first = once ? '첫 달 '+toManwon(monthly+once)+from : '';
+      const extra = [first,unknown.length?'광고 별도 견적':''].filter(Boolean).join(' · ');
+      return {base, chosen, monthly, once, from, unknown, extra};
+    }
+    function info() {
+      const q=quote();
+      return {
+        sourceSection:'plans', sourceCTA:'plan-'+plan.id, plan:plan.id, term:planState.term,
+        monthlyPrice:'월 '+toManwon(q.monthly)+' (부가세 별도)',
+        option:[plan.name,goal || '기본 운영',...q.chosen.map(label)].join(' / '),
+        planCta:plan.cta_label,
+        quoteSummary:[planState.term+'개월 · 월 '+toManwon(q.monthly),q.extra,'부가세 별도'].filter(Boolean).join(' · '),
+        selectedNames:q.chosen.map(label).join(', ')
+      };
+    }
     function update() {
-      const term=planState.term, options=selected(), monthly=fee(options);
-      baseButton.textContent=options.length?'선택한 구성으로 상담하기':'우리 매장 상담하기';
-      plan.cta_label=baseButton.textContent;
-      const once=options.filter(e=>e.value!=='operate').reduce((n,e)=>n+Number(e.dataset.rate),0);
-      const estimate=options.some(e=>e.hasAttribute('data-estimate'));
-      root.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.period)===term?'true':'false'));
-      c('#mRate').textContent='월 '+toManwon(price());
-      c('#mBenefit').textContent=term===1?'한 달만 맡겨보고 연장을 결정하세요.':term===3?'1개월과 같은 월요금으로 시작합니다.':'1개월 요금보다 매달 '+toManwon(plan.price_krw-price())+' 절약합니다.';
-      c('#mSetup').textContent=term===1?'신규 채널 설정은 별도 견적입니다.':'세 채널 개설과 기본 프로필 설정이 무료입니다.';
-      c('#mx-item-title').textContent=c('#mx-mall').checked?'상품 추가 등록':'상품 등록';
-      c('#mHelp').textContent=c('#mx-mall').checked?'자사몰에 상품 1종이 포함됩니다. 추가 상품만 선택하세요. 부가세 별도입니다.':'기본 운영만 신청하셔도 됩니다. 항목별 1건 기준이며 부가세는 별도입니다.';
-      c('#mBill').innerHTML='<h4>'+term+'개월 기준</h4>'+line('매장 SNS 운영','월 '+toManwon(price()))+
-        options.map(e=>line(c('#'+e.id+'-title').textContent,e.dataset.cost)).join('')+
-        '<hr>'+line('매월 납부액',money(monthly*11/10))+
-        (once||estimate?line('첫 달 납부액',money((monthly+once)*11/10)+(estimate?'부터':'')):'')+
-        '<p>납부액은 부가세 포함입니다. '+(estimate?'선택한 항목 중 별도 견적이 필요한 비용은 먼저 확인합니다. ':'')+
-        (term===1?'신규 채널 설정은 별도 견적입니다.':'채널 기본 설정비는 없습니다.')+'</p>';
-      if (activeFormContext?.plan===plan.id && !formShell.hidden && activeFormContext.sourceSection==='plans') {
-        const ctx=info();activeFormContext=ctx;
+      const term=planState.term, q=quote(), count=q.chosen.length;
+      periods.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.period)===term)));
+      const saving=plan.price_krw-q.base;
+      c('#mSetup').textContent=term===1?'신규 채널 개설·설정은 별도 견적입니다.':
+        (saving?'월 '+toManwon(saving)+' 절약 · ':'')+'세 채널 개설 지원과 기본 설정 무료';
+      c('#mx-item-title').textContent=label(c('#mx-item'));
+      c('#mx-item-scope').textContent=c('#mx-mall').checked?'자사몰에 포함된 1종 외에 1종 더 등록':'제공받은 상품 정보로 1종 등록';
+      c('#extraCount').textContent=count ? ' '+count+'개' : '';
+      c('#mClear').hidden=!count;
+      c('#mNone').hidden=!!count;
+      c('#priceDetailLabel').textContent=(count?'추가 '+count+'개 · ':'')+'견적 상세';
+      c('#mRate').textContent='월 '+toManwon(q.monthly);
+      c('#mPlus').textContent=q.extra;
+      c('#mPlus').hidden=!q.extra;
+      c('#mBill').innerHTML=line('SNS 운영 · '+term+'개월','월 '+toManwon(q.base))+
+        q.chosen.map(e=>line(label(e),e.dataset.cost)).join('')+
+        '<hr>'+line('매월 운영비','월 '+toManwon(q.monthly))+
+        (q.once?line('한 번만 내는 비용',toManwon(q.once)+q.from):'')+
+        '<h4>부가세 포함 예상 금액</h4>'+
+        (q.once?line('첫 달',gross(q.monthly+q.once)+q.from):'')+
+        (term>1||!q.once?line(q.once?'두 번째 달부터':'매월',gross(q.monthly)):'')+
+        (q.unknown.length?'<p>메타 광고 운영비와 매체비는 별도입니다.</p>':'')+
+        (c('#mx-visit').checked?'<p>장거리 출장비는 별도입니다.</p>':'')+
+        (term===1?'<p>신규 채널 개설·설정이 필요하면 별도로 견적을 드립니다.</p>':'');
+      if(interacted && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const node=c('#mPlus').hidden ? c('#mRate') : c('#mPlus');
+        node.animate([{opacity:.5,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:180});
+      }
+      if (activeFormContext?.sourceSection==='plans' && !formShell.hidden) {
+        const ctx=info(); activeFormContext=ctx;
         setHiddenField('termField',term);setHiddenField('selectedTermField',term);
         setHiddenField('selectedMonthlyPriceField',ctx.monthlyPrice);setHiddenField('selectedOptionField',ctx.option);
         $('#formDescription').textContent=summaryFor(ctx);
@@ -498,19 +563,62 @@
     root.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',()=>{
       goal=b.textContent;interacted=true;
       root.querySelectorAll('[data-goal]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
-      const [name,alt,hook,hint,where]=goals[b.dataset.goal];
-      const img=c('#mShot');img.src='/assets/home/'+(name==='shipping.webp'?'gumi/':'r7/')+name;img.alt=alt;
-      c('#mHook').textContent='“'+hook+'”';c('#mHint').textContent=hint;c('#mWhere').textContent=where;
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)c('#mIdea').animate([{opacity:.5,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+      const [name,hook,hint]=goals[b.dataset.goal];
+      c('#mShot').src='/assets/home/'+name;
+      c('#mHook').textContent='“'+hook+'”';c('#mHint').textContent=hint;
       update();
     }));
-    root.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{planState.term=Number(b.dataset.period);interacted=true;update();}));
-    root.querySelectorAll('[data-addon]').forEach(e=>e.addEventListener('change',()=>{interacted=true;update();}));
-    for (const btn of [baseButton,c('#mAsk')])btn.addEventListener('click',()=>{interacted=true;openForm('general',info())});
+    periods.forEach(b=>b.addEventListener('click',()=>{planState.term=Number(b.dataset.period);interacted=true;update();}));
+    options.forEach(e=>e.addEventListener('change',()=>{interacted=true;update();}));
+    c('#mClear').addEventListener('click',()=>{
+      options.forEach(e=>e.checked=false);
+      update();
+      c('[data-group][aria-pressed=true]').focus({preventScroll:true});
+    });
+    const groups=root.querySelectorAll('[data-group]');
+    groups.forEach(b=>b.addEventListener('click',()=>{
+      groups.forEach(g=>g.setAttribute('aria-pressed',String(b===g)));
+      options.forEach(e=>e.closest('label').hidden=b.dataset.group!=='all' && e.dataset.category!==b.dataset.group);
+      if (matchMedia('(max-width:960px)').matches) {
+        const tabBox = c('.price-tabs').getBoundingClientRect();
+        const listTop = c('.price-options').getBoundingClientRect().top;
+        const barTop = c('.price-dock').getBoundingClientRect().top;
+        if (tabBox.bottom+140>barTop || listTop<tabBox.bottom-2) scrollToElement(c('#salesOptions'));
+      }
+    }));
+    c('#priceDetail').addEventListener('click',()=>dialog.showModal());
+    c('#billClose').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('click',e=>{
+      const b=dialog.getBoundingClientRect();
+      if(e.target===dialog && (e.clientX<b.left || e.clientX>b.right || e.clientY<b.top || e.clientY>b.bottom)) dialog.close();
+    });
+    ask.addEventListener('click',()=>{interacted=true;openForm('general',info())});
+    c('#editQuote').addEventListener('click',()=>{
+      closeFreeForm();
+      ask.focus({preventScroll:true});
+      scrollToElement(c('#first-month'));
+    });
     root.addEventListener('tiger:interest',e=>{if(interacted)e.detail.selection=info()});
     update();restoreProposalPlanInterest();
+    // Late layout of the case-study film above can displace a direct pricing link.
+    const anchor = ['#plans','#salesOptions','#first-month'].includes(location.hash) ? $(location.hash) : null;
+    if (anchor && !new URLSearchParams(location.search).has('consult') && !proposalPlanRestored) {
+      const signal = new AbortController();
+      const cancel = () => signal.abort();
+      for(const event of ['pointerdown','wheel','keydown','touchstart','hashchange']) {
+        window.addEventListener(event,cancel,{once:true,passive:true,signal:signal.signal});
+      }
+      window.addEventListener('load',async()=>{
+        await document.fonts.ready;
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          if (!signal.signal.aborted && !interacted && formShell.hidden) {
+            anchor.scrollIntoView({behavior:'instant',block:'start'});
+          }
+          cancel();
+        }));
+      },{once:true,signal:signal.signal});
+    }
   }
-
 
   let proposalPlanRestored = false;
   function restoreProposalPlanInterest() {
@@ -772,15 +880,21 @@
   let heroPassed = false;
   let footerVisible = false;
   let startHubVisible = false;
+  let pricingVisible = false;
   let formFocused = false;
   function updateMobileCta() {
-    const formClosed = Boolean(formShell?.hidden) && !formFocused;
+    const formClosed = Boolean(formShell?.hidden) && !formFocused && !pricingVisible;
+    document.body.classList.toggle('pricing-visible',pricingVisible);
     homeMobileCta?.classList.toggle('is-hidden', !(heroPassed && !footerVisible && !startHubVisible && formClosed));
     mobileFixedCta?.classList.toggle('is-hidden', !(heroPassed && !footerVisible && formClosed));
   }
   if (mobileFixedCta && 'IntersectionObserver' in window) {
     if (hero) new IntersectionObserver((entries) => { heroPassed = !entries[0].isIntersecting; updateMobileCta(); }, { threshold: 0 }).observe(hero);
     if (footer) new IntersectionObserver((entries) => { footerVisible = entries[0].isIntersecting; updateMobileCta(); }, { threshold: .05 }).observe(footer);
+    if (comparison) new IntersectionObserver(([entry]) => {
+      pricingVisible = entry.isIntersecting;
+      updateMobileCta();
+    }, {rootMargin:'-60px 0px -90px 0px'}).observe(comparison);
     const startHub = $('#free-checks');
     if (startHub) new IntersectionObserver((entries) => { startHubVisible = entries[0].isIntersecting; updateMobileCta(); }, { threshold: 0 }).observe(startHub);
     diagnosisForm?.addEventListener('focusin', () => { formFocused = true; updateMobileCta(); });

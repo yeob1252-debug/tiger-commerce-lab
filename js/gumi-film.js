@@ -135,7 +135,6 @@
     }
     if (node.classList.contains('tcl-library')) {
       // One continuous feed. Reverse scroll removes the latest tiles first.
-      node.style.setProperty('--audience',smooth(depth * 1.8).toFixed(3));
       node.dataset.tiles = String(1 + Math.floor(clamp(depth * 1.95) * 5));
       node.dataset.reply = depth < .45 ? 'none' : depth < .61 ? 'question' : 'answered';
     }

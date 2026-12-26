@@ -488,7 +488,7 @@
     const options = Array.from(root.querySelectorAll('[data-addon]'));
     const plan = { id:ask.dataset.planConsult, name:ask.dataset.label,
       prices:Object.fromEntries(periods.map(b=>[b.dataset.period, Number(b.dataset.rate)])),
-      price_krw:Number(ask.dataset.rate), cta_label:ask.textContent.trim() };
+      shorts:3, posts:9, price_krw:Number(ask.dataset.rate), cta_label:ask.textContent.trim() };
     planState.items = [plan];
     const goals = {
       visit:['r7/menu.jpg','처음 오면 뭘 시켜야 해요?','대표 메뉴 한 상을 보여주고 네이버 플레이스로 연결합니다.'],
@@ -528,8 +528,27 @@
       const term=planState.term, q=quote(), count=q.chosen.length;
       periods.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.period)===term)));
       const saving=plan.price_krw-q.base;
-      c('#mSetup').textContent=term===1?'신규 채널 개설·설정은 별도 견적입니다.':
-        (saving?'월 '+toManwon(saving)+' 절약 · ':'')+'세 채널 개설 지원과 기본 설정 무료';
+      c('#benefitPrice').textContent='월 '+toManwon(q.base);
+      c('#termDuration').textContent=term+'개월 동안';
+      c('#termOutput').textContent='영상 '+(term*plan.shorts)+'편 제작 · 총 '+(term*plan.posts)+'회 게시';
+      c('#mSetup').textContent=term===1?'신규 채널 개설과 기본 설정은 별도 견적':
+        '세 채널 개설 지원·기본 설정 무료'+(saving?' · 월 '+toManwon(saving)+' 절약':'');
+      c('#pickerBase').textContent=term+'개월 · 기본 월 '+toManwon(q.base);
+      c('#editOptions').hidden=!count;
+      c('#pickedNames').hidden=!count;
+      c('#pickedNames').textContent=q.chosen.slice(0,2).map(label).join(' · ')+(count>2?' 외 '+(count-2)+'개':'');
+      c('#sheetCount').textContent=count?'옵션 '+count+'개 선택':'기본 운영만 선택';
+      c('#sheetMonthly').textContent='월 '+toManwon(q.monthly);
+      c('#sheetFirst').hidden=!q.extra;
+      c('#sheetFirst').textContent=q.extra;
+      c('#applyOptions').textContent=count?'선택 완료':'기본으로 진행';
+      root.querySelectorAll('[data-pick]').forEach(b=>{
+        const n=q.chosen.filter(e=>e.dataset.category===b.dataset.pick).length;
+        b.classList.toggle('has-picks',n>0);
+        b.setAttribute('aria-label',b.textContent+(n?' '+n+'개 선택됨':'')+' 옵션 보기');
+      });
+      if (picker.open && category==='picked') showGroup('picked',false);
+
       c('#mx-item-title').textContent=label(c('#mx-item'));
       c('#mx-item-scope').textContent=c('#mx-mall').checked?'자사몰에 포함된 1종 외에 1종 더 등록':'제공받은 상품 정보로 1종 등록';
       c('#extraCount').textContent=count ? ' '+count+'개' : '';
@@ -540,6 +559,7 @@
       c('#mPlus').textContent=q.extra;
       c('#mPlus').hidden=!q.extra;
       c('#mBill').innerHTML=line('SNS 운영 · '+term+'개월','월 '+toManwon(q.base))+
+        '<p>매월 영상 3편 기획·편집, 세 채널 총 9회 게시, 기존 링크 연결과 월간 보고</p>'+
         q.chosen.map(e=>line(label(e),e.dataset.cost)).join('')+
         '<hr>'+line('매월 운영비','월 '+toManwon(q.monthly))+
         (q.once?line('한 번만 내는 비용',toManwon(q.once)+q.from):'')+
@@ -550,7 +570,7 @@
         (c('#mx-visit').checked?'<p>장거리 출장비는 별도입니다.</p>':'')+
         (term===1?'<p>신규 채널 개설·설정이 필요하면 별도로 견적을 드립니다.</p>':'');
       if(interacted && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const node=c('#mPlus').hidden ? c('#mRate') : c('#mPlus');
+        const node=picker.open ? c('.picker-bottom > div') : (c('#mPlus').hidden ? c('#mRate') : c('#mPlus'));
         node.animate([{opacity:.5,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:180});
       }
       if (activeFormContext?.sourceSection==='plans' && !formShell.hidden) {
@@ -568,24 +588,49 @@
       c('#mHook').textContent='“'+hook+'”';c('#mHint').textContent=hint;
       update();
     }));
-    periods.forEach(b=>b.addEventListener('click',()=>{planState.term=Number(b.dataset.period);interacted=true;update();}));
+    periods.forEach(b=>b.addEventListener('click',()=>{planState.term=Number(b.dataset.period);interacted=true;update();
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        c('#includedHeading').animate([{opacity:.55},{opacity:1}],{duration:220});
+      }
+    }));
     options.forEach(e=>e.addEventListener('change',()=>{interacted=true;update();}));
+    const picker=c('#optionPicker'), groups=Array.from(picker.querySelectorAll('[data-group]'));
+    let category = 'make';
+    function showGroup(name,reset=true) {
+      category=name;
+      groups.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===name)));
+      options.forEach(e=>e.closest('label').hidden=name==='picked'?!e.checked:e.dataset.category!==name);
+      c('#noPicks').hidden=name!=='picked'||options.some(e=>e.checked);
+      if(reset)c('.sheet-body').scrollTop=0;
+    }
+    function openOptions(name) {
+      showGroup(name);
+      picker.showModal();
+      c('.sheet-body').scrollTop=0;
+      c('[data-group][aria-pressed=true]').focus({preventScroll:true});
+    }
+    root.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>openOptions(b.dataset.pick)));
+    c('#editOptions').addEventListener('click',()=>openOptions('picked'));
+    groups.forEach(b=>b.addEventListener('click',()=>showGroup(b.dataset.group)));
+    c('#closeOptions').addEventListener('click',()=>picker.close());
+    c('#applyOptions').addEventListener('click',()=>picker.close());
+    picker.addEventListener('click',event=>{
+      if (event.target!==picker) return;
+      const r=picker.getBoundingClientRect();
+      if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom) picker.close();
+    });
+    picker.addEventListener('close',()=>{
+      if(c('#editOptions').hidden && document.activeElement===document.body) {
+        c('[data-pick]').focus({preventScroll:true});
+      }
+    });
     c('#mClear').addEventListener('click',()=>{
       options.forEach(e=>e.checked=false);
       update();
+      showGroup(category);
       c('[data-group][aria-pressed=true]').focus({preventScroll:true});
     });
-    const groups=root.querySelectorAll('[data-group]');
-    groups.forEach(b=>b.addEventListener('click',()=>{
-      groups.forEach(g=>g.setAttribute('aria-pressed',String(b===g)));
-      options.forEach(e=>e.closest('label').hidden=b.dataset.group!=='all' && e.dataset.category!==b.dataset.group);
-      if (matchMedia('(max-width:960px)').matches) {
-        const tabBox = c('.price-tabs').getBoundingClientRect();
-        const listTop = c('.price-options').getBoundingClientRect().top;
-        const barTop = c('.price-dock').getBoundingClientRect().top;
-        if (tabBox.bottom+140>barTop || listTop<tabBox.bottom-2) scrollToElement(c('#salesOptions'));
-      }
-    }));
+
     c('#priceDetail').addEventListener('click',()=>dialog.showModal());
     c('#billClose').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',e=>{

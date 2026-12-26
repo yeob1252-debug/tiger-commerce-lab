@@ -50,7 +50,7 @@
 <script defer src="/js/gumi-film.js?v=20261217-4"></script>
 <link rel="stylesheet" href="/css/section-rhythm.css?v=20261215-4">
 <link rel="stylesheet" href="/css/brand-service.css?v=sns59-1">
-<script defer src="/js/section-rhythm.js?v=20261208-2"></script><link rel="stylesheet" href="/css/monthly.css?v=1226-picker1">
+<script defer src="/js/section-rhythm.js?v=20261208-2"></script><link rel="stylesheet" href="/css/monthly.css?v=1226-includes2">
 </head>
 <body class="homepage-flow tiger-six tiger-r14 tiger-offer-r12">
 <a class="skip-link" href="#mainContent">본문으로 바로가기</a>
@@ -315,30 +315,88 @@
       <div id="first-month" class="price-base">
         <div class="price-lead">
           <img id="mShot" src="/assets/home/r7/menu.jpg" alt="" loading="lazy">
-          <p>매장 SNS 기본 운영</p>
-          <h2 id="plansTitle">매달 영상 3편<em>총 9회 게시</em></h2>
-          <div class="channels">인스타그램 릴스 · 유튜브 쇼츠 · 틱톡</div>
+          <h2 id="plansTitle">매장 SNS 운영</h2>
+          <p>매장 촬영본<span class="long-lead">을 보내시면<br>기획부터 게시까지 맡아드립니다.</span><span class="short-lead">으로 제작</span></p>
         </div>
-        <dl class="included">
-          <div><dt>기획</dt><dd>메뉴 기획, 촬영 순서와 대사 안내</dd></div>
-          <div><dt>제작</dt><dd>영상 편집, 자막, 썸네일, 채널별 글</dd></div>
-          <div><dt>운영</dt><dd>세 채널 게시, 기존 링크 1개 연결</dd></div>
-          <div><dt>매월</dt><dd>완성 영상과 고객 반응 보고서 제공</dd></div>
-        </dl>
-        <div class="price-label"><h3>운영 기간</h3><span>매월 결제 · 부가세 별도</span></div>
-        <div class="m-rates" role="group" aria-label="운영 기간별 기본 월요금"><button type="button" data-period="1" data-rate="590000" aria-pressed="true"><span>1개월</span><b>월 59만원</b></button><button type="button" data-period="3" data-rate="590000" aria-pressed="false"><span>3개월</span><b>월 59만원</b></button><button type="button" data-period="6" data-rate="550000" aria-pressed="false"><span>6개월</span><b>월 55만원</b></button><button type="button" data-period="12" data-rate="520000" aria-pressed="false"><span>12개월</span><b>월 52만원</b></button></div>
-        <p id="mSetup" aria-live="polite">1개월은 신규 채널 설정비가 별도입니다.</p>
+        <div class="price-label"><h3>운영 기간 선택</h3><span>매월 결제 · 부가세 별도</span></div>
+        <div class="m-rates" role="group" aria-label="운영 기간별 기본 월요금"><button type="button" aria-controls="planBenefits" data-period="1" data-rate="590000" aria-pressed="true"><span>1개월</span><b>월 59만원</b></button><button type="button" aria-controls="planBenefits" data-period="3" data-rate="590000" aria-pressed="false"><span>3개월</span><b>월 59만원</b></button><button type="button" aria-controls="planBenefits" data-period="6" data-rate="550000" aria-pressed="false"><span>6개월</span><b>월 55만원</b></button><button type="button" aria-controls="planBenefits" data-period="12" data-rate="520000" aria-pressed="false"><span>12개월</span><b>월 52만원</b></button></div>
+        <div class="term-summary" aria-live="polite" aria-atomic="true">
+          <div><span id="termDuration">1개월 동안</span><strong id="termOutput">영상 3편 제작 · 총 9회 게시</strong></div>
+          <p id="mSetup">신규 채널 개설과 기본 설정은 별도 견적</p>
+        </div>
       </div>
-      <div id="salesOptions" class="price-extras" role="group" aria-labelledby="extraTitle">
-        <div class="price-label"><h3 id="extraTitle">추가 서비스<span id="extraCount"></span></h3>
-          <button type="button" id="mClear" hidden>선택 해제</button><span id="mNone">필요한 항목만 선택하세요</span>
+      <div id="planBenefits">
+        <h3 id="includedHeading"><em id="benefitPrice">월 59만원</em>에 포함된 서비스</h3>
+        <dl class="included">
+          <div><dt>촬영 기획</dt><dd>메뉴 선정, 촬영 순서와 대사 안내</dd></div>
+          <div><dt>영상 제작</dt><dd><strong>월 3편</strong> 편집, 자막·썸네일 제작</dd></div>
+          <div><dt>채널 운영</dt><dd>채널별 글 작성과 <strong>월 9회 게시</strong><small>인스타그램 릴스 · 유튜브 쇼츠 · 틱톡</small></dd></div>
+          <div><dt>손님 연결</dt><dd>기존 플레이스·예약·주문 링크 중 1개</dd></div>
+          <div><dt>월간 보고</dt><dd>고객 반응 분석과 다음 달 기획</dd></div>
+        </dl>
+        <div id="salesOptions" class="price-extras" role="group" aria-labelledby="extraTitle">
+          <div class="price-label"><h3 id="extraTitle">추가 옵션<span id="extraCount"></span></h3>
+            <span id="mNone">필요한 경우에만 선택</span>
+            <button type="button" id="editOptions" aria-haspopup="dialog" aria-controls="optionPicker" hidden>선택 내역 변경</button>
+          </div>
+          <div class="option-openers">
+            <button type="button" data-pick="make" aria-haspopup="dialog" aria-controls="optionPicker">촬영·제작</button>
+            <button type="button" data-pick="store" aria-haspopup="dialog" aria-controls="optionPicker">온라인 판매</button>
+            <button type="button" data-pick="live" aria-haspopup="dialog" aria-controls="optionPicker">라이브·광고</button>
+          </div>
+          <p id="pickedNames" hidden></p>
         </div>
+      </div>
+      <div class="price-answers">
+        <details class="price-terms" name="offer-faq">
+          <summary>촬영·수정 안내</summary>
+          <p>안내해 드린 장면을 휴대폰으로 찍어 매월 한 번 보내주세요. 보완 1회까지 합쳐 원본은 30분 이내입니다. 직접 촬영이 어려우면 방문 촬영을 추가하세요.</p>
+          <p>영상 한 편은 최대 60초이며 초안마다 한 번 수정할 수 있습니다. 타이거의 실수는 무상으로 바로잡습니다. 재촬영과 기획 변경은 별도 협의합니다.</p>
+          <p>계정은 매장 명의입니다. 게시 전 확인, 댓글과 메시지 답변, 주문·환불·출고는 매장에서 맡습니다. 정산 후 완성본을 드리며 음원과 폰트는 사용 허락 범위가 적용됩니다.</p>
+          <p>계약·입금·자료·권한 확인 후 시작일을 정합니다. 기존 계약은 체결 조건을 따릅니다. 입점 승인과 매출, 조회수는 보장하지 않습니다.</p>
+        </details>
+        <details class="price-terms price-examples" name="offer-faq">
+          <summary>첫 영상 예시</summary>
+          <div class="price-goals" role="group" aria-label="영상 목표">
+            <button type="button" data-goal="visit" aria-pressed="true">매장 방문</button>
+            <button type="button" data-goal="order" aria-pressed="false">택배 주문</button>
+            <button type="button" data-goal="reserve" aria-pressed="false">예약·문의</button>
+          </div>
+          <div id="mIdea" aria-live="polite">
+            <strong id="mHook">“처음 오면 뭘 시켜야 해요?”</strong>
+            <p id="mHint">대표 메뉴 한 상을 보여주고 네이버 플레이스로 연결합니다.</p>
+          </div>
+        </details>
+        </div>
+    </div>
+    <div class="price-dock">
+      <div class="dock-inner">
+        <button type="button" id="priceDetail" aria-haspopup="dialog" aria-controls="priceBreakdown">
+          <span id="priceDetailLabel">견적 상세</span>
+          <span class="price-amount"><span id="mRate" aria-live="polite">월 59만원</span><small>부가세 별도</small></span>
+          <span id="mPlus" aria-live="polite" hidden></span>
+        </button>
+        <div class="dock-cta">
+          <button type="button" id="mAsk" data-plan-consult="SNS59" data-rate="590000" data-label="매장 SNS 운영" aria-controls="planFormSlot" aria-expanded="false">이 구성으로 상담하기</button>
+        </div>
+      </div>
+    </div>
+    </div>
+    <dialog id="optionPicker" aria-labelledby="pickerTitle">
+      <div class="sheet-head">
+        <div class="price-label">
+          <h3 id="pickerTitle">추가 옵션 선택</h3>
+          <button type="button" id="closeOptions" aria-label="선택창 닫기">닫기</button>
+        </div>
+        <p id="pickerBase">1개월 · 기본 월 59만원</p>
         <div class="price-tabs" role="group" aria-label="추가 서비스 분류">
-          <button type="button" aria-pressed="true" data-group="all">전체</button>
-          <button type="button" aria-pressed="false" data-group="make">촬영·제작</button>
+          <button type="button" aria-pressed="true" data-group="make">촬영·제작</button>
           <button type="button" aria-pressed="false" data-group="store">온라인 판매</button>
           <button type="button" aria-pressed="false" data-group="live">라이브·광고</button>
+          <button type="button" aria-pressed="false" data-group="picked">선택 내역</button>
         </div>
+      </div>
+      <div class="sheet-body">
         <div class="price-options"><label class="price-item">
             <input id="mx-visit" type="checkbox" data-addon value="visit" data-rate="390000" data-label="방문 촬영·현장 교육" data-cost="회당 39만원" data-billing="once" data-category="make">
             <span id="mx-visit-title">방문 촬영·현장 교육</span><b>회당 39만원</b>
@@ -399,43 +457,20 @@
             <span id="mx-ads-title">메타 광고 기획·운영</span><b>별도 견적</b>
             <small id="mx-ads-scope">광고 매체비 별도</small>
           </label></div>
-        <p class="price-foot">표시된 단위로 한 건씩 추가됩니다. 출장비와 광고비는 별도입니다.</p>
+        <p id="noPicks" hidden>선택한 옵션이 없습니다.</p>
+        <p class="price-foot">표시 단위별 1건 기준입니다. 장거리 출장비와 광고 매체비는 별도입니다.</p>
       </div>
-        <div class="price-answers">
-        <details class="price-terms" name="offer-faq">
-          <summary>촬영·수정 안내</summary>
-          <p>안내해 드린 장면을 휴대폰으로 찍어 매월 한 번 보내주세요. 보완 1회까지 합쳐 원본은 30분 이내입니다. 직접 촬영이 어려우면 방문 촬영을 추가하세요.</p>
-          <p>영상 한 편은 최대 60초이며 초안마다 한 번 수정할 수 있습니다. 타이거의 실수는 무상으로 바로잡습니다. 재촬영과 기획 변경은 별도 협의합니다.</p>
-          <p>계정은 매장 명의입니다. 게시 전 확인, 댓글과 메시지 답변, 주문·환불·출고는 매장에서 맡습니다. 정산 후 완성본을 드리며 음원과 폰트는 사용 허락 범위가 적용됩니다.</p>
-          <p>계약·입금·자료·권한 확인 후 시작일을 정합니다. 기존 계약은 체결 조건을 따릅니다. 입점 승인과 매출, 조회수는 보장하지 않습니다.</p>
-        </details>
-        <details class="price-terms price-examples" name="offer-faq">
-          <summary>첫 영상 예시</summary>
-          <div class="price-goals" role="group" aria-label="영상 목표">
-            <button type="button" data-goal="visit" aria-pressed="true">매장 방문</button>
-            <button type="button" data-goal="order" aria-pressed="false">택배 주문</button>
-            <button type="button" data-goal="reserve" aria-pressed="false">예약·문의</button>
+      <div class="sheet-footer">
+        <div class="picker-count"><span id="sheetCount"></span><button type="button" id="mClear" hidden>전체 해제</button></div>
+        <div class="picker-bottom">
+          <div aria-live="polite" aria-atomic="true">
+            <b id="sheetMonthly"></b><small>부가세 별도</small>
+            <span id="sheetFirst" hidden></span>
           </div>
-          <div id="mIdea" aria-live="polite">
-            <strong id="mHook">“처음 오면 뭘 시켜야 해요?”</strong>
-            <p id="mHint">대표 메뉴 한 상을 보여주고 네이버 플레이스로 연결합니다.</p>
-          </div>
-        </details>
-        </div>
-    </div>
-    <div class="price-dock">
-      <div class="dock-inner">
-        <button type="button" id="priceDetail" aria-haspopup="dialog" aria-controls="priceBreakdown">
-          <span id="priceDetailLabel">견적 상세</span>
-          <span class="price-amount"><span id="mRate" aria-live="polite">월 59만원</span><small>부가세 별도</small></span>
-          <span id="mPlus" aria-live="polite" hidden></span>
-        </button>
-        <div class="dock-cta">
-          <button type="button" id="mAsk" data-plan-consult="SNS59" data-rate="590000" data-label="매장 SNS 운영" aria-controls="planFormSlot" aria-expanded="false">이 구성으로 상담하기</button>
+          <button type="button" id="applyOptions">선택 완료</button>
         </div>
       </div>
-    </div>
-    </div>
+    </dialog>
     <dialog id="priceBreakdown" aria-labelledby="billTitle">
       <div class="price-label"><h3 id="billTitle">내 견적</h3><button type="button" id="billClose" autofocus>닫기</button></div>
       <div id="mBill"></div>
@@ -543,7 +578,7 @@
 <footer class="site-footer" id="siteFooter"><div class="container footer-grid"><div><img src="assets/brand/logo/TIGER_LOGO_PRIMARY_HORIZONTAL_WHITE_V1.png" alt="TIGER COMMERCE LAB"><p>음식점의 SNS 콘텐츠와 채널을 꾸준히 운영합니다.</p><a class="flow-credentials" href="https://www.whybe.co.kr/#education-results" target="_blank" rel="noopener">와이비의 교육·운영 경험 보기 </a></div><p>상호 영남상사 · 대표자 박영남 · 사업자등록번호 617-27-49619<br>부산광역시 남구 진남로36번길 6(대연동)<br>© 2026 Tiger Commerce Lab. All rights reserved.<br><a href="/privacy/" style="display:inline-block;margin-top:10px;color:#ffb66e;text-decoration:underline;text-underline-offset:3px">개인정보처리방침</a> · <a href="/privacy/#site-statistics" style="color:#ffb66e;text-decoration:underline;text-underline-offset:3px">방문 통계 설정</a></p></div></footer>
 <iframe name="hiddenFormTarget" id="hiddenFormTarget" title="폼 제출용" hidden></iframe>
 <script src="js/tiger-effects.js"></script>
-<script src="js/main.js?v=1226-picker1"></script>
+<script src="js/main.js?v=1226-includes2"></script>
 <script src="js/hero-video-pilot.js?v=20260911-1"></script>
 <script src="js/midpage-motion.js?v=20261119-11"></script>
 <script src="/js/content-journey.js?v=20261120-13" defer></script>

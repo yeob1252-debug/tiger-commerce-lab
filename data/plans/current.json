@@ -1,17 +1,33 @@
 {
   "schema_version": 4,
-  "offer_revision": "2026-12-25-sns59",
+  "offer_revision": "2026-12-26-monthly",
   "_comment": "Monthly homepage offer. Previous signed contracts remain separate.",
   "plans": {
     "default_term_months": 1,
     "continuation_term_months": 3,
     "automatic_renewal": false,
     "vat_included": false,
-    "vat_label": "VAT 별도",
+    "vat_label": "부가세 별도",
     "terms": [
       {
         "months": 1,
-        "label": "월별 결제 · 이후 3개월 별도 동의"
+        "label": "1개월",
+        "price_krw": 590000
+      },
+      {
+        "months": 3,
+        "label": "3개월",
+        "price_krw": 590000
+      },
+      {
+        "months": 6,
+        "label": "6개월",
+        "price_krw": 550000
+      },
+      {
+        "months": 12,
+        "label": "12개월",
+        "price_krw": 520000
       }
     ],
     "items": [
@@ -20,12 +36,15 @@
         "name": "매장 SNS 운영",
         "price_krw": 590000,
         "prices": {
-          "1": 590000
+          "1": 590000,
+          "3": 590000,
+          "6": 550000,
+          "12": 520000
         },
         "shorts": 3,
         "card_news": 0,
         "posts": 9,
-        "cta_label": "월 59만원 상담하기",
+        "cta_label": "우리 매장 상담하기",
         "desire": "영상을 본 손님을 매장 방문과 주문으로 연결",
         "sales_events_per_month": 0
       }
@@ -72,7 +91,7 @@
       "unique_video_duration_max_seconds": 60,
       "revision_rounds_per_draft": 1,
       "source_footage": "매장 촬영 원본 월 1회 취합 · 보완 1회 · 합계 30분 이내",
-      "initial_setup": "3개월 계약 시 SNS 3개 채널 개설 지원·프로필 기본 설정비 면제. 1개월 신규 설정은 사전 견적.",
+      "initial_setup": "3개월 이상 계약 시 SNS 세 채널 개설 지원과 기본 프로필 설정비 면제. 1개월 신규 설정은 사전 견적.",
       "monthly_plan": "메뉴와 이야기 선정 · 촬영 장면, 각도, 대사 안내",
       "posting": "같은 숏폼 3편을 인스타그램 릴스, 유튜브 쇼츠, 틱톡에 채널별 문구로 게시",
       "ownership": "계정은 고객 명의, 계약 제작 완성본 제공. 음원·폰트는 사용허락 범위 적용.",
@@ -93,8 +112,8 @@
       "report": "인기 영상과 고객 반응, 다음 달 방향"
     },
     "contract_terms": [
-      "3개월 계약 시 SNS 3개 채널 개설 지원·프로필 기본 설정비 면제. 1개월 신규 설정은 사전 견적.",
-      "첫 달 종료 후 동의한 경우만 이후 3개월 별도 계약·월별 결제. 자동 연장·상향 없음.",
+      "3개월 이상 계약 시 SNS 세 채널 개설 지원과 기본 프로필 설정비 면제. 1개월 신규 설정은 사전 견적.",
+      "1개월, 3개월, 6개월, 12개월 중 선택합니다. 매월 결제하며 별도 동의 없이 연장되지 않습니다.",
       "고객 명의 계정·정산된 완성본 제공. 음악·폰트는 사용허락 범위 적용.",
       "계약·입금·자료·권한·판매 준비를 확인하고 착수일 합의. 해지·정산은 계약 명시.",
       "조회수·매출·인허가 승인 보장 없음.",

@@ -346,7 +346,26 @@
     });
   }
 
+  function summaryFor(ctx) {
+    const choice=(ctx.option || '매장 SNS 운영').split(' / ');
+    const topic=choice[1] ? choice[1]+' 상담' : choice[0];
+    const extra=choice.length>2 ? '선택 서비스는 '+choice.slice(2).join(', ')+'입니다. 일회성 비용은 따로 안내합니다.' : '계약이나 결제 없이 먼저 물어보세요.';
+    return topic+'\n'+ctx.term+'개월 기준 '+ctx.monthlyPrice+'\n'+extra;
+  }
+  function replyMode(mode){
+    const general=mode==='general', email=general&&$('#replyMode').value==='email';
+    $('#contactModeRow').hidden=!general;
+    $('#emailRow').hidden=!email;$('#phoneRow').hidden=email;
+    $('#replyEmail').disabled=!email;$('#replyEmail').required=email;
+    $('#phone').disabled=email;$('#phone').required=!email;
+  }
+  $('#replyMode').addEventListener('change',()=>replyMode(activeFormMode));
   function openForm(mode = 'general', context = {}) {
+    if(mode==='general'&&!context.plan){
+      const detail={}; $('#snsOffer')?.dispatchEvent(new CustomEvent('tiger:interest',{detail}));
+      if(detail.selection)context=detail.selection;
+    }
+    replyMode(mode);
     if (!formShell || !diagnosisForm) return;
     const config = FORM_MODES[mode] || FORM_MODES.general;
     const targetSlot = mode === 'general' ? consultSlot : $(`[data-form-slot="${mode}"]`);
@@ -372,8 +391,7 @@
     $('#formTitle').textContent = config.title;
     $('#formDescription').textContent = config.description;
     if (context.plan && context.monthlyPrice) {
-      const planName = planState.items.find(item => item.id === context.plan)?.name || context.plan;
-      $('#formDescription').textContent = `${planName} · ${context.monthlyPrice} · 월 운영 범위와 시작 준비를 확인합니다. 이후 3개월은 별도 동의·월별 결제입니다.`;
+      $('#formDescription').textContent = summaryFor(context);
     }
     setHiddenField('inquiryType', config.inquiry);
     setHiddenField('selectedDiagnosisField', mode === 'general' ? 'sns' : mode);
@@ -424,34 +442,75 @@
 
   /* Plans */
   const comparison = $('#snsOffer');
-  const planState = {term:1,items:[],vat:'VAT 별도'};
+  const planState = {term:1,items:[],vat:'부가세 별도'};
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const toManwon = (value) => `${Math.round(Number(value) / 10000)}만원`;
 
   function priceFor(plan) { return plan.prices?.[String(planState.term)] ?? plan.price_krw; }
   function bindPlans() {
     if (!comparison) return;
-    const buttons = [...comparison.querySelectorAll('[data-plan-consult]')];
-    planState.items = buttons.map((button, i) => ({
-      id: button.dataset.planConsult,
-      name: button.dataset.label,
-      price_krw: Number(button.dataset.rate),
-      cta_label: button.textContent.trim(),
-    }));
-    buttons.forEach((button, i) => button.addEventListener('click', () => {
-      const plan = planState.items[i];
-      openForm('general', { sourceSection:'plans', sourceCTA:'plan-' + plan.id,
-        plan:plan.id, term:1, monthlyPrice:toManwon(priceFor(plan)) + '/월 · ' + planState.vat,
-        option:plan.name, planCta:plan.cta_label });
-    }));
-    if ('IntersectionObserver' in window) {
-      const highlight = new IntersectionObserver(entries => {
-        for (const entry of entries) entry.target.classList.toggle('in-view',entry.isIntersecting);
-      }, {rootMargin:'0px 0px -14% 0px'});
-      for (const row of comparison.querySelectorAll('[data-rate-row]')) highlight.observe(row);
+    const root = comparison, c = selector => root.querySelector(selector);
+    const baseButton = c('[data-plan-consult]');
+    const plan = {id:baseButton.dataset.planConsult,name:baseButton.dataset.label,
+      prices:{"1": 590000, "3": 590000, "6": 550000, "12": 520000},price_krw:590000,cta_label:baseButton.textContent.trim()};
+    planState.items = [plan];
+    const goals = {
+      visit:['menu.jpg','대표 메뉴 한 상','처음 오면 뭘 시켜야 해요?','가장 많이 찾는 메뉴를 한 상에 차려 보여주고, 영상에서 매장 위치를 찾기 쉽게 연결합니다.','네이버 플레이스'],
+      order:['shipping.webp','아이스박스로 포장하는 장면','택배로 받으면 뭐가 들어 있나요?','한 팩의 양과 포장을 보여줍니다. 판매 준비가 끝나면 기존 주문 페이지로 연결합니다.','기존 주문 페이지'],
+      reserve:['filming.jpg','음식 촬영 장면','둘이 가면 어떻게 시키면 돼요?','두 사람이 먹는 구성을 보여주고 예약할 곳이나 가능한 날짜를 물어볼 곳으로 연결합니다.','예약 또는 문의']
+    };
+    let goal = '매장 방문', interacted=false;
+    const money = n => n.toLocaleString('ko-KR')+'원';
+    const selected = () => Array.from(root.querySelectorAll('[data-addon]:checked'));
+    const line = (title,value) => '<div><span>'+escapeHtml(title)+'</span><b>'+escapeHtml(value)+'</b></div>';
+    const price = () => priceFor(plan);
+    const fee = list => price()+list.filter(el=>el.value==='operate').reduce((v,e)=>v+Number(e.dataset.rate),0);
+    const desc = list => [plan.name,goal,...list.map(e=> e.value==='item' && c('#mx-mall').checked?'추가 상품 등록':e.dataset.label)].join(' / ');
+    const info = () => ({
+      sourceSection:'plans', sourceCTA:'plan-'+plan.id, plan:plan.id, term:planState.term,
+      monthlyPrice:'월 '+toManwon(fee(selected()))+' (부가세 별도)', option:desc(selected()), planCta:plan.cta_label
+    });
+    function update() {
+      const term=planState.term, options=selected(), monthly=fee(options);
+      baseButton.textContent=options.length?'선택한 구성으로 상담하기':'우리 매장 상담하기';
+      plan.cta_label=baseButton.textContent;
+      const once=options.filter(e=>e.value!=='operate').reduce((n,e)=>n+Number(e.dataset.rate),0);
+      const estimate=options.some(e=>e.hasAttribute('data-estimate'));
+      root.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.period)===term?'true':'false'));
+      c('#mRate').textContent='월 '+toManwon(price());
+      c('#mBenefit').textContent=term===1?'한 달만 맡겨보고 연장을 결정하세요.':term===3?'1개월과 같은 월요금으로 시작합니다.':'1개월 요금보다 매달 '+toManwon(plan.price_krw-price())+' 절약합니다.';
+      c('#mSetup').textContent=term===1?'신규 채널 설정은 별도 견적입니다.':'세 채널 개설과 기본 프로필 설정이 무료입니다.';
+      c('#mx-item-title').textContent=c('#mx-mall').checked?'상품 추가 등록':'상품 등록';
+      c('#mHelp').textContent=c('#mx-mall').checked?'자사몰에 상품 1종이 포함됩니다. 추가 상품만 선택하세요. 부가세 별도입니다.':'기본 운영만 신청하셔도 됩니다. 항목별 1건 기준이며 부가세는 별도입니다.';
+      c('#mBill').innerHTML='<h4>'+term+'개월 기준</h4>'+line('매장 SNS 운영','월 '+toManwon(price()))+
+        options.map(e=>line(c('#'+e.id+'-title').textContent,e.dataset.cost)).join('')+
+        '<hr>'+line('매월 납부액',money(monthly*11/10))+
+        (once||estimate?line('첫 달 납부액',money((monthly+once)*11/10)+(estimate?'부터':'')):'')+
+        '<p>납부액은 부가세 포함입니다. '+(estimate?'선택한 항목 중 별도 견적이 필요한 비용은 먼저 확인합니다. ':'')+
+        (term===1?'신규 채널 설정은 별도 견적입니다.':'채널 기본 설정비는 없습니다.')+'</p>';
+      if (activeFormContext?.plan===plan.id && !formShell.hidden && activeFormContext.sourceSection==='plans') {
+        const ctx=info();activeFormContext=ctx;
+        setHiddenField('termField',term);setHiddenField('selectedTermField',term);
+        setHiddenField('selectedMonthlyPriceField',ctx.monthlyPrice);setHiddenField('selectedOptionField',ctx.option);
+        $('#formDescription').textContent=summaryFor(ctx);
+      }
     }
-    restoreProposalPlanInterest();
+    root.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',()=>{
+      goal=b.textContent;interacted=true;
+      root.querySelectorAll('[data-goal]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+      const [name,alt,hook,hint,where]=goals[b.dataset.goal];
+      const img=c('#mShot');img.src='/assets/home/'+(name==='shipping.webp'?'gumi/':'r7/')+name;img.alt=alt;
+      c('#mHook').textContent='“'+hook+'”';c('#mHint').textContent=hint;c('#mWhere').textContent=where;
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)c('#mIdea').animate([{opacity:.5,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+      update();
+    }));
+    root.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{planState.term=Number(b.dataset.period);interacted=true;update();}));
+    root.querySelectorAll('[data-addon]').forEach(e=>e.addEventListener('change',()=>{interacted=true;update();}));
+    for (const btn of [baseButton,c('#mAsk')])btn.addEventListener('click',()=>{interacted=true;openForm('general',info())});
+    root.addEventListener('tiger:interest',e=>{if(interacted)e.detail.selection=info()});
+    update();restoreProposalPlanInterest();
   }
+
 
   let proposalPlanRestored = false;
   function restoreProposalPlanInterest() {
@@ -469,7 +528,7 @@
     const plan = planState.items.find((item) => item.id === planId) || null;
     const businessName = String(params.get('business') || proposalContext?.businessName || '').trim().slice(0, 80);
     const proposalSlug = cleanSlug(params.get('slug') || proposalContext?.proposalSlug);
-    const requestedTerm = Number(saved?.term || params.get('term') || proposalContext?.contractTerm);
+
 
     proposalPlanRestored = true;
     try {
@@ -580,7 +639,7 @@
       문의유형: get('inquiryType'),
       매장명: get('storeName'),
       매장지역: get('storeArea'),
-      연락처: get('phone'),
+      연락처: get('replyEmail') || get('phone'),
       현재온라인판매: get('onlineSales'),
       유입섹션: get('sourceSection'),
       유입CTA: get('sourceCTA'),
@@ -614,7 +673,7 @@
       포장비: get('packagingCost'),
       배송비부담주체: get('deliveryCostBy'),
       강점스토리: get('storyStrength'),
-      추가메시지: get('message'),
+      추가메시지: (activeFormMode === 'general' ? (get('replyEmail') ? '이메일 답변 희망. ' : '전화 상담 희망. ') : '') + get('message'),
       개인정보동의: $('#privacyConsent')?.checked ? '동의' : '',
       처리상태: '신규',
     };
@@ -664,7 +723,10 @@
     event.preventDefault();
     const data = new FormData(diagnosisForm);
     const get = (key) => String(data.get(key) || '').trim();
-    if (!get('inquiryType') || !get('storeName') || !get('storeArea') || !get('phone') || !$('#privacyConsent').checked) {
+    if (!$('#replyEmail').disabled && !$('#replyEmail').checkValidity()) {
+      formStatus.textContent='이메일 주소를 확인해 주세요.';formStatus.className='form-status is-error';$('#replyEmail').focus();return;
+    }
+    if (!get('inquiryType') || !get('storeName') || !get('storeArea') || !(get('phone') || get('replyEmail')) || !$('#privacyConsent').checked) {
       formStatus.textContent = '필수 항목(*)을 모두 입력하고 개인정보 수집·이용에 동의해주세요.';
       formStatus.className = 'form-status is-error';
       return;
@@ -681,7 +743,7 @@
       const payload = buildCtaPayload(data);
       submitButton.disabled = true; formStatus.textContent = '전송 중입니다...'; formStatus.className = 'form-status';
       submitToCtaDatabase(payload)
-        .then(() => { formStatus.textContent = '온라인판매 가능성 점검 신청이 접수되었습니다. 빠르게 연락드릴게요!'; formStatus.className = 'form-status is-success'; delete diagnosisForm.dataset.pendingLeadId; diagnosisForm.reset(); configureFields(activeFormMode); })
+        .then(() => { formStatus.textContent = '온라인판매 가능성 점검 신청을 받았습니다. 담당자가 확인 후 답변드리겠습니다.'; formStatus.className = 'form-status is-success'; delete diagnosisForm.dataset.pendingLeadId; diagnosisForm.reset(); replyMode(activeFormMode); configureFields(activeFormMode); })
         .catch(() => { formStatus.textContent = '전송에 실패했습니다. 잠시 후 다시 시도해주세요.'; formStatus.className = 'form-status is-error'; })
         .finally(() => { submitButton.disabled = false; });
       return;
@@ -691,10 +753,10 @@
     submitButton.disabled = true; formStatus.textContent = '전송 중입니다...'; formStatus.className = 'form-status';
     submitToCtaDatabase(payload)
       .then(() => {
-        formStatus.textContent = `${get('inquiryType')} 신청이 접수되었습니다. 빠르게 연락드릴게요!`;
+        formStatus.textContent = `${get('inquiryType')} 신청을 받았습니다. 담당자가 확인 후 답변드리겠습니다.`;
         formStatus.className = 'form-status is-success';
         delete diagnosisForm.dataset.pendingLeadId;
-        diagnosisForm.reset();
+        diagnosisForm.reset(); replyMode(activeFormMode);
         configureFields(activeFormMode || 'general');
         const config = FORM_MODES[activeFormMode || 'general'];
         setHiddenField('inquiryType', config.inquiry);

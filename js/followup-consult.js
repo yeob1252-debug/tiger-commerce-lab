@@ -60,7 +60,7 @@
   function showConsult(){
     materialsForm.hidden=true;$('materialsSuccess').hidden=true;$('stepConsult').setAttribute('aria-current','step');$('stepMaterials').removeAttribute('aria-current');
     if(consultationRequested){success({already:true});return;}
-    form.hidden=false;field('contactMethod').value='phone';phoneMode();$('formTitle').tabIndex=-1;$('formTitle').focus();
+    form.hidden=false;field('contactMethod').value='email';phoneMode();$('formTitle').tabIndex=-1;$('formTitle').focus();
   }
   $('continueToCall').addEventListener('click',showConsult);
   materialsForm.addEventListener('submit',async event=>{
@@ -84,6 +84,7 @@
   async function init(){
     if(!/^[a-f0-9]{64}$/.test(token)){$('loading').hidden=true;$('unavailable').hidden=false;return;}
     try{const result=await rpc('followup_context');$('loading').hidden=true;consultationRequested=result.requested;$('storeName').textContent=result.storeName;
+      $('menuLinked').textContent=result.menu||'';$('linkedCopy').hidden=!result.menu;
       if(resourceEntry){
         $('journeyTitle').replaceChildren();const title=document.createTextNode('필요한 자료부터,');const em=document.createElement('em');em.textContent='무료로 받아보세요.';$('journeyTitle').append(title,document.createElement('br'),em);
         $('journeyLead').textContent='우리 매장을 알리는 방법부터 온라인 판매 준비까지. 지금 필요한 실행 체크자료를 골라보세요.';

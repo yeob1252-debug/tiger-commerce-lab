@@ -134,9 +134,10 @@
       catalog.style.transform = 'translateY('+(-depth*14)+'%) rotate(6deg)';
     }
     if (node.classList.contains('tcl-library')) {
-      // One continuous feed. Reverse scroll removes the latest tiles first.
-      node.dataset.tiles = String(1 + Math.floor(clamp(depth * 1.95) * 5));
-      node.dataset.reply = depth < .45 ? 'none' : depth < .61 ? 'question' : 'answered';
+      // Follow the existing chapter clock in both directions, including a fast scrub.
+      node.classList.toggle('is-packing',depth >= .685);
+      node.style.setProperty('--travel', smooth(depth).toFixed(3));
+      node.style.setProperty('--dispatch', smooth((depth - .53) / .27).toFixed(3));
     }
     if (node.classList.contains('tcl-broadcast')) {
       const step = depth < .43 ? 1 : 2;
@@ -213,7 +214,7 @@
         for (const s of shots) {
           s.node.inert=false;
           delete s.node.dataset.beat;
-          s.node.classList.remove('is-present','is-on','is-outgoing');
+          s.node.classList.remove('is-present','is-on','is-outgoing','is-packing');
           s.node.querySelectorAll('[style]').forEach(el=>{
             if (!el.closest('svg')) el.removeAttribute('style');
           });
@@ -221,7 +222,7 @@
           if (s.counter) s.counter.textContent=s.counter.dataset.filmCount;
         }
         showSale(2);
-        root.querySelectorAll('video').forEach(v=>{v.pause();v.controls=v!==catalog;});
+        root.querySelectorAll('video').forEach(v=>{v.pause();v.controls=v!==catalog && !v.closest('.tcl-field');});
       } else root.querySelectorAll('video').forEach(v=>v.controls=false);
       setMedia(null);
       positionAnchors();
@@ -241,4 +242,26 @@
   // Initial hash navigation can happen before a deferred script moves the targets.
   const deep = anchors.find(a=>'#'+a.id===location.hash);
   if (deep && enabled) deep.mark.scrollIntoView({behavior:'instant',block:'start'});
+  // A restored scroll position may belong to a different viewport. Respect user input.
+  if (deep?.id === 'channel-assets') {
+    // Keep this named entry anchored across a desktop / phone-size reload.
+    const restore = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    addEventListener('hashchange',()=>{history.scrollRestoration = restore;},{once:true});
+    const nav = new AbortController();
+    const cancel = () => nav.abort();
+    for (const name of ['wheel','pointerdown','keydown','touchstart','hashchange']) {
+      addEventListener(name,cancel,{once:true,passive:true,signal:nav.signal});
+    }
+    addEventListener('load',async()=>{
+      await document.fonts.ready;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if (!nav.signal.aborted && location.hash === '#channel-assets') {
+          positionAnchors();
+          (enabled ? deep.mark : deep.el).scrollIntoView({behavior:'instant',block:'start'});
+        }
+        cancel();
+      }));
+    },{once:true,signal:nav.signal});
+  }
 })();

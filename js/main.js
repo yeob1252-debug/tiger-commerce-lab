@@ -47,7 +47,12 @@
       if (!target) return;
       event.preventDefault();
       setMenu(false);
-      scrollToElement(target);
+      if (target.id === 'plans') {
+        // Jump across the long, video-led portfolio in one step.
+        target.scrollIntoView({block:'start',behavior:'instant'});
+        const rate = target.querySelector('[data-period][aria-pressed="true"]');
+        rate?.focus({preventScroll:true});
+      } else scrollToElement(target);
     });
   });
 
@@ -527,6 +532,8 @@
     function update() {
       const term=planState.term, q=quote(), count=q.chosen.length;
       periods.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.period)===term)));
+      root.querySelectorAll('.next-fee').forEach(el=>el.hidden=!q.once);
+      root.style.setProperty('--term-index', Array.from(periods).findIndex(b=>Number(b.dataset.period)===term));
       const saving=plan.price_krw-q.base;
       c('#benefitPrice').textContent='월 '+toManwon(q.base);
       c('#termDuration').textContent=term+'개월 동안';
@@ -590,7 +597,9 @@
     }));
     periods.forEach(b=>b.addEventListener('click',()=>{planState.term=Number(b.dataset.period);interacted=true;update();
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        c('#includedHeading').animate([{opacity:.55},{opacity:1}],{duration:220});
+        for (const el of [c('#benefitPrice'),c('.term-summary'),c('#mRate')]) {
+          el.animate([{opacity:.58,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:230,easing:'ease-out'});
+        }
       }
     }));
     options.forEach(e=>e.addEventListener('change',()=>{interacted=true;update();}));

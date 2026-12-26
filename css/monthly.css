@@ -263,26 +263,51 @@ html:has(#optionPicker[open]){overflow:hidden}
   #snsOffer #applyOptions{min-height:40px}
 }
 
-@media(max-width:600px) and (max-height:750px){
-  #snsOffer .price-lead{display:flex;align-items:center;gap:12px;padding:7px 0}
-  #snsOffer .price-lead p{font-size:13px;line-height:1.3}
-  #snsOffer .price-lead p .long-lead{display:none}
+#snsOffer .price-lead::after{width:100%;background:linear-gradient(90deg,#10100f 0%,#10100fe8 30%,#11100fab 64%,#10100f12),linear-gradient(0deg,#10100f,transparent 60%,#10100f30)}
+#snsOffer #plansTitle{font-size:clamp(30px,3vw,43px);margin:0 0 9px;line-height:1.23}
+#snsOffer #plansTitle em{display:inline;color:var(--gold);font-style:normal}
+#snsOffer .price-lead p{color:#fff9eb}
+#snsOffer .price-workspace .keep-channels{margin:15px 0 0;font:500 clamp(15px,1.3vw,19px)/1.5 Pretendard,sans-serif;letter-spacing:-.043em;color:#f5ebd9;text-align:left;word-break:keep-all;text-wrap:balance}
+#snsOffer .price-workspace .keep-channels strong{color:var(--gold);font-weight:750}
+#snsOffer .price-extras{margin-top:17px}
+@media(max-width:960px){
+  #snsOffer .price-workspace .keep-channels{font-size:17px;margin-top:10px}
+}
+@media(max-width:600px){
+  #snsOffer #plansTitle{font-size:clamp(23px,6.7vw,31px);margin-bottom:5px}
+  #snsOffer .price-workspace .keep-channels{font-size:clamp(13.5px,4.05vw,17px);margin-top:9px;line-height:1.42}
+  #snsOffer .price-extras{margin-top:12px}
+  #snsOffer .price-layout{gap:11px}
+  #snsOffer .price-lead{padding:7px 0}
+}
+@media(max-width:600px) and (max-height:758px){
+  #snsOffer .price-lead{padding:3px 0}
   #snsOffer #plansTitle{margin:0;font-size:23px}
-  #snsOffer .price-base .price-label{margin:6px 0}
-  #snsOffer .price-layout{gap:9px}
-  #snsOffer .included>div{padding-block:6px}
+  #snsOffer .price-lead p{font-size:14px}
+  #snsOffer .price-base .price-label{margin:5px 0}
+  #snsOffer .price-layout{gap:8px}
+  #snsOffer .included>div{padding-block:5px}
+  #snsOffer .price-workspace .keep-channels{margin-top:6px}
   #snsOffer .price-extras{margin-top:8px}
-  #snsOffer .term-summary{margin-top:7px}
-}
-@media(max-width:600px) and (max-height:680px){
-  #snsOffer .price-base .price-label{display:none}
-  #snsOffer .price-base .m-rates{margin-top:6px}
-  #snsOffer #includedHeading{font-size:19px;padding-bottom:4px}
   #snsOffer .term-summary{margin-top:6px}
-  #snsOffer .price-layout{gap:7px}
-  #snsOffer .price-extras .price-label{margin-bottom:5px}
+  #snsOffer #includedHeading{padding-bottom:5px}
 }
-@media(min-width:601px),(min-height:751px){#snsOffer .short-lead{display:none}}
+@media(max-width:600px) and (max-height:685px){
+  #snsOffer .price-base .price-label{display:none}
+  #snsOffer .price-base .m-rates{margin-top:5px}
+  #snsOffer #includedHeading{font-size:19px;padding-bottom:3px}
+  #snsOffer .price-layout{gap:6px}
+  #snsOffer .price-extras .price-label{margin-bottom:4px}
+  #snsOffer .price-extras{margin-top:6px}
+}
+
+#hero .hero-copy .hero-description>span.upload-promise{display:block;color:#ffcf82;font:650 clamp(17px,1.6vw,22px)/1.4 Pretendard,sans-serif;letter-spacing:-.045em;margin-top:6px;word-break:keep-all}
+@media(max-width:600px){
+  #hero .hero-copy .hero-description>span.upload-promise{font-size:clamp(14px,4.15vw,18px);margin-top:5px}
+}
+@media(max-width:600px) and (max-height:735px){
+  #hero .hero-copy .hero-description>span.upload-promise{font-size:clamp(13.5px,4.12vw,16px);margin-top:3px}
+}
 
 .ready-monthly{display:grid;grid-template-columns:1fr 1fr;gap:7%;width:min(100%,1060px);margin:56px auto 0;padding:38px 0 15px;border-top:1px solid #ffffff38;color:#f6f3eb;text-align:left;word-break:keep-all}
 .ready-monthly h2{font:800 clamp(23px,3vw,35px)/1.37 Paperlogy,Pretendard,sans-serif;letter-spacing:-.055em;margin:12px 0 18px}

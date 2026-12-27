@@ -380,7 +380,8 @@
   }
   $('#replyMode').addEventListener('change',()=>replyMode(activeFormMode));
   function openForm(mode = 'general', context = {}) {
-    if(mode==='general'&&!context.plan){
+    const industry = mode === 'general' && context.sourceSection === 'industry';
+    if(mode==='general'&&!context.plan&&!industry){
       const detail={}; $('#snsOffer')?.dispatchEvent(new CustomEvent('tiger:interest',{detail}));
       if(detail.selection)context=detail.selection;
     }
@@ -412,6 +413,15 @@
     formShell.hidden = false;
     document.body.classList.add('form-open');
     configureFields(mode);
+    const goal = $('#industryGoal');
+    if (goal) {
+      $('#industryGoalRow').hidden = !industry;
+      goal.disabled = !industry;
+      if (industry) {
+        goal.value = context.intent || '';
+        $('#storeName').placeholder = '상호 또는 브랜드명';
+      }
+    }
     $('#formModeLabel').textContent = config.label;
     $('#formTitle').textContent = config.title;
     $('#formDescription').textContent = config.description;
@@ -436,7 +446,12 @@
     window.setTimeout(() => {
       if(formShell.hidden) return;
       if(inPrice) $('#editQuote').focus({preventScroll:true});
-      scrollToElement(inPrice ? targetSlot : formShell);
+      if (industry) {
+        formShell.scrollIntoView({behavior:'instant',block:'start'});
+        goal?.focus({preventScroll:true});
+      } else {
+        scrollToElement(inPrice ? targetSlot : formShell);
+      }
     }, 40);
   }
 
@@ -461,7 +476,14 @@
     if (isCurrentOpen) closeFreeForm();
     else openForm(mode, { sourceSection: 'free-checks', sourceCTA: `free-${mode}` });
   }));
-  $$('[data-consult-open]').forEach((button) => button.addEventListener('click', () => openForm('general', { sourceSection: 'contact', sourceCTA: button.dataset.sourceCta || 'consult-open' })));
+  $$('[data-consult-open]').forEach((button) => button.addEventListener('click', () => {
+    const reel = $('#industry');
+    if (reel && (reel.contains(button) || (button.closest('#siteHeader') && document.body.classList.contains('industry-in-view')))) {
+      openForm('general', { sourceSection:'industry', sourceCTA:'industry-consult', intent:reel.dataset.intent });
+      return;
+    }
+    openForm('general', { sourceSection: 'contact', sourceCTA: button.dataset.sourceCta || 'consult-open' });
+  }));
   $$('[data-intake-open="nationwide"]').forEach((button) => button.addEventListener('click', () => openForm('nationwide', { sourceSection: 'live-commerce', sourceCTA: 'live-commerce-nationwide' })));
 
   // Consultation links must land on an open form, not another explanation section.
@@ -852,7 +874,9 @@
       포장비: get('packagingCost'),
       배송비부담주체: get('deliveryCostBy'),
       강점스토리: get('storyStrength'),
-      추가메시지: (activeFormMode === 'general' ? (get('replyEmail') ? '이메일 답변 희망. ' : '전화 상담 희망. ') : '') + get('message'),
+      추가메시지: (activeFormMode === 'general' ? (get('replyEmail') ? '이메일 답변 희망. ' : '전화 상담 희망. ') : '') +
+        (activeFormMode === 'general' && activeFormContext.sourceSection === 'industry' && $('#industryGoal')?.value
+          ? '[' + $('#industryGoal').value + '] ' : '') + get('message'),
       개인정보동의: $('#privacyConsent')?.checked ? '동의' : '',
       처리상태: '신규',
     };

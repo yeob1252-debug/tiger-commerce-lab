@@ -463,7 +463,7 @@
 
   /* Plans */
   const comparison = $('#snsOffer');
-  const planState = {term:1,items:[],vat:'부가세 별도'};
+  const planState = {term:6,items:[],vat:'부가세 별도'};
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const toManwon = (value) => `${Math.round(Number(value) / 10000)}만원`;
 
@@ -542,8 +542,7 @@
       c('#benefitPrice').textContent='월 '+toManwon(q.base);
       c('#termDuration').textContent=term+'개월 동안';
       c('#termOutput').textContent='영상 '+(term*plan.shorts)+'편 제작 · 총 '+(term*plan.posts)+'회 게시';
-      c('#mSetup').textContent=term===1?'신규 채널 개설·설정은 별도 견적입니다.':
-        '세 채널 개설 지원 · 기본 설정 무료';
+      c('#mSetup').textContent='세 채널 개설 지원 · 기본 설정 무료';
       c('#pickerBase').textContent=term+'개월 · 기본 월 '+toManwon(q.base);
       c('#editOptions').hidden=!count;
       c('#pickedNames').hidden=!count;
@@ -576,10 +575,9 @@
         (q.once?line('한 번만 내는 비용',toManwon(q.once)+q.from):'')+
         '<h4>부가세 포함 예상 금액</h4>'+
         (q.once?line('첫 달',gross(q.monthly+q.once)+q.from):'')+
-        (term>1||!q.once?line(q.once?'두 번째 달부터':'매월',gross(q.monthly)):'')+
+        line(q.once?'두 번째 달부터':'매월',gross(q.monthly))+
         (q.unknown.length?'<p>메타 광고 운영비와 매체비는 별도입니다.</p>':'')+
-        (c('#mx-visit').checked?'<p>장거리 출장비는 별도입니다.</p>':'')+
-        (term===1?'<p>신규 채널 개설·설정이 필요하면 별도로 견적을 드립니다.</p>':'');
+        (c('#mx-visit').checked?'<p>장거리 출장비는 별도입니다.</p>':'');
       if(interacted && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const node=picker.open ? c('.picker-bottom > div') : (c('#mPlus').hidden ? c('#mRate') : c('#mPlus'));
         node.animate([{opacity:.5,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:180});
@@ -657,7 +655,7 @@
       scrollToElement(c('#first-month'));
     });
     root.addEventListener('tiger:interest',e=>{if(interacted)e.detail.selection=info()});
-    update();restoreProposalPlanInterest();
+    restoreProposalPlanInterest();update();
     // Late layout of the case-study film above can displace a direct pricing link.
     const anchor = ['#plans','#salesOptions','#first-month'].includes(location.hash) ? $(location.hash) : null;
     if (anchor && !new URLSearchParams(location.search).has('consult') && !proposalPlanRestored) {
@@ -701,8 +699,9 @@
       sessionStorage.removeItem('tiger_plan_interest');
       sessionStorage.removeItem('tiger_proposal_context');
     } catch (_) { /* storage can be unavailable */ }
-    // Older proposal terms belong to the historical proposal, not the current offer.
-    planState.term = 1;
+    // Restore only a current term. Old links must not offer a discontinued period.
+    const requestedTerm = Number(saved?.term ?? params.get('term') ?? proposalContext?.selectedTerm);
+    if (plan && Object.hasOwn(plan.prices, requestedTerm)) planState.term = requestedTerm;
     openForm('general', {
       sourceSection: 'proposal',
       sourceCTA: plan ? `proposal-plan-${plan.id}` : 'proposal-contact',

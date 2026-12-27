@@ -82,17 +82,17 @@
   #plans #snsOffer .m-rates{display:block;background:none;border:0;border-top:1px solid #645740;margin:0;padding:0;isolation:isolate}
   #plans #snsOffer .m-rates::before,#plans #snsOffer .m-rates button::before,#plans #snsOffer .m-rates button::after{display:none}
   #plans #snsOffer .m-rates button{
-    display:grid;grid-template-columns:20px 1fr auto;grid-template-rows:auto auto;
-    grid-template-areas:"check term price" "check note price";align-items:center;
-    gap:2px 14px;padding:12px 10px;width:100%;min-height:clamp(73px,9.55svh,93px);
+    display:grid;grid-template-columns:20px 1fr auto;grid-template-rows:auto;
+    grid-template-areas:"check term price";align-items:center;
+    gap:2px 14px;padding:12px 10px;width:100%;min-height:clamp(84px,11.3svh,110px);
     background:none;text-align:left;letter-spacing:-.035em;border:0;border-bottom:1px solid #453f34;
     border-radius:0;color:#fff;line-height:1.25;transition:background-color .18s,color .18s
   }
   #plans #snsOffer .m-rates button[aria-pressed=true]{color:#ffca70;background:linear-gradient(90deg,#ffc76421,#ffc76408);border-color:#d79b47}
   #plans #snsOffer .m-rates button::before{display:block;content:"";grid-area:check;position:static;box-sizing:border-box;height:20px;width:20px;border-radius:50%;border:2px solid #918779;background:none}
   #plans #snsOffer .m-rates button[aria-pressed=true]::before{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 47%,transparent 52%)}
-  #plans #snsOffer .m-rates button span{grid-area:term;font-size:clamp(19px,5.1vw,24px);font-weight:730;color:inherit}
-  #plans #snsOffer .m-rates button b{grid-area:price;font-size:clamp(22px,6.15vw,29px);font-weight:770;letter-spacing:-.045em;color:inherit}
+  #plans #snsOffer .m-rates button span{grid-area:term;font-size:clamp(21px,5.7vw,26px);font-weight:730;color:inherit}
+  #plans #snsOffer .m-rates button b{grid-area:price;font-size:clamp(24px,6.8vw,33px);font-weight:770;letter-spacing:-.045em;color:inherit}
   #plans #snsOffer .m-rates button small{grid-area:note;font-size:16px;line-height:1.35;font-weight:490;margin:0;color:#d8cebf}
   #plans #snsOffer #termInfo{padding:0;border:0;background:none;margin:0;min-height:0}
   #plans #snsOffer #termInfo div{display:flex;gap:4px 9px;align-items:baseline;flex-wrap:wrap}
@@ -169,7 +169,7 @@
   #plans #snsOffer .keep-channels br{display:none}
   #plans #snsOffer #first-month{gap:13px}
   #plans #snsOffer #termTitle+span{margin-top:4px}
-  #plans #snsOffer .m-rates button{min-height:66px;padding-block:8px}
+  #plans #snsOffer .m-rates button{min-height:78px;padding-block:8px}
   #plans #snsOffer .option-openers{margin-top:15px}
   #plans #snsOffer .option-openers [data-pick]{min-height:80px}
   #plans #snsOffer .price-terms summary{min-height:52px}
@@ -238,3 +238,17 @@
 }
 #director.director-story{scroll-margin-top:75px}
 @media(max-width:700px){#director.director-story{scroll-margin-top:62px}}
+
+#plans #snsOffer .term-difference{font-size:17px;letter-spacing:-.035em;font-weight:500;line-height:1.45;color:#ebe4d6;margin:14px 0}
+#plans #snsOffer .term-difference strong{color:var(--gold);font-weight:720}
+@media(max-width:960px){
+  #plans #snsOffer .term-difference{font-size:clamp(17px,4.55vw,22px);margin:0}
+  #plans #snsOffer #termInfo{padding-top:20px;border-top:1px solid #514635}
+  #plans #snsOffer #termInfo :is(span,strong){font-size:clamp(17px,4.6vw,22px)}
+  #plans #snsOffer #termTitle{font-size:clamp(33px,9vw,49px)}
+  #plans #snsOffer #first-month{gap:clamp(21px,3.75svh,37px)}
+}
+@media(max-width:960px) and (max-height:780px){
+  #plans #snsOffer #first-month{gap:19px}
+  #plans #snsOffer #termInfo{padding-top:14px}
+}

@@ -1,24 +1,14 @@
 {
   "schema_version": 4,
-  "offer_revision": "2026-12-26-monthly",
+  "offer_revision": "2026-12-27-6-12",
   "_comment": "Monthly homepage offer. Previous signed contracts remain separate.",
   "plans": {
-    "default_term_months": 1,
-    "continuation_term_months": 3,
+    "default_term_months": 6,
+    "continuation_term_months": null,
     "automatic_renewal": false,
     "vat_included": false,
     "vat_label": "부가세 별도",
     "terms": [
-      {
-        "months": 1,
-        "label": "1개월",
-        "price_krw": 590000
-      },
-      {
-        "months": 3,
-        "label": "3개월",
-        "price_krw": 590000
-      },
       {
         "months": 6,
         "label": "6개월",
@@ -34,10 +24,8 @@
       {
         "id": "SNS59",
         "name": "매장 SNS 운영",
-        "price_krw": 590000,
+        "price_krw": 550000,
         "prices": {
-          "1": 590000,
-          "3": 590000,
           "6": 550000,
           "12": 520000
         },
@@ -91,7 +79,7 @@
       "unique_video_duration_max_seconds": 60,
       "revision_rounds_per_draft": 1,
       "source_footage": "매장 촬영 원본 월 1회 취합 · 보완 1회 · 합계 30분 이내",
-      "initial_setup": "3개월 이상 계약 시 SNS 세 채널 개설 지원과 기본 프로필 설정비 면제. 1개월 신규 설정은 사전 견적.",
+      "initial_setup": "6개월과 12개월 모두 SNS 세 채널 개설 지원과 기본 프로필 설정비 면제.",
       "monthly_plan": "메뉴와 이야기 선정 · 촬영 장면, 각도, 대사 안내",
       "posting": "같은 숏폼 3편을 인스타그램 릴스, 유튜브 쇼츠, 틱톡에 채널별 문구로 게시",
       "ownership": "계정은 고객 명의, 계약 제작 완성본 제공. 음원·폰트는 사용허락 범위 적용.",
@@ -112,8 +100,8 @@
       "report": "인기 영상과 고객 반응, 다음 달 방향"
     },
     "contract_terms": [
-      "3개월 이상 계약 시 SNS 세 채널 개설 지원과 기본 프로필 설정비 면제. 1개월 신규 설정은 사전 견적.",
-      "1개월, 3개월, 6개월, 12개월 중 선택합니다. 매월 결제하며 별도 동의 없이 연장되지 않습니다.",
+      "6개월과 12개월 모두 SNS 세 채널 개설 지원과 기본 프로필 설정비 면제.",
+      "6개월 또는 12개월 중 선택합니다. 매월 결제하며 별도 동의 없이 연장되지 않습니다.",
       "고객 명의 계정·정산된 완성본 제공. 음악·폰트는 사용허락 범위 적용.",
       "계약·입금·자료·권한·판매 준비를 확인하고 착수일 합의. 해지·정산은 계약 명시.",
       "조회수·매출·인허가 승인 보장 없음.",

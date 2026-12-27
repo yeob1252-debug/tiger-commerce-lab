@@ -47,12 +47,25 @@
       if (!target) return;
       event.preventDefault();
       setMenu(false);
-      if (target.id === 'plans') {
-        // Jump across the long, video-led portfolio in one step.
-        target.scrollIntoView({block:'start',behavior:'instant'});
-        const rate = target.querySelector(matchMedia('(max-width: 960px)').matches ? '#plansTitle' : '[data-period][aria-pressed="true"]');
-        rate?.focus({preventScroll:true});
-      } else scrollToElement(target);
+      // For a distant menu jump, crossfade the two destinations without
+      // racing past the portfolio. Ordinary wheel/touch scrolling stays native.
+      const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const far = Math.abs(target.getBoundingClientRect().top) > innerHeight * 1.65;
+      const land = () => {
+        target.scrollIntoView({block:'start',behavior:quiet || far ? 'instant' : 'smooth'});
+        if (target.id === 'plans') {
+          target.querySelector(matchMedia('(max-width: 960px)').matches ?
+            '#plansTitle' : '[data-period][aria-pressed="true"]')?.focus({preventScroll:true});
+        }
+      };
+      if (far && !quiet && document.startViewTransition) {
+          // The browser suspends rendering until the update finishes. Waiting
+          // on animation frames here would freeze the old page on a menu jump.
+          const transition = document.startViewTransition(land);
+          transition.ready.catch(error => {
+            if (error.name !== 'AbortError') console.error(error);
+          });
+      } else land();
     });
   });
 
@@ -142,7 +155,7 @@
     hero: '#hero',
     header: '.site-header',
     sections: ':scope > section',
-    clawAnchors: ['#what-we-do', '#contact'],
+    clawAnchors: [],
     lightSections: ['proof'],
   });
 
@@ -566,6 +579,7 @@
       c('#mNone').hidden=!!count;
       c('#priceDetailLabel').textContent=(count?'추가 '+count+'개 · ':'')+'견적 상세';
       c('#mRate').textContent='월 '+toManwon(q.monthly);
+      ask.dataset.rate=String(q.monthly);
       c('#mPlus').textContent=q.extra;
       c('#mPlus').hidden=!q.extra;
       c('#mBill').innerHTML=line('SNS 운영 · '+term+'개월','월 '+toManwon(q.base))+
@@ -943,7 +957,7 @@
     const formClosed = Boolean(formShell?.hidden) && !formFocused && !pricingVisible;
     document.body.classList.toggle('pricing-visible',pricingVisible);
     homeMobileCta?.classList.toggle('is-hidden', !(heroPassed && !footerVisible && !startHubVisible && formClosed));
-    mobileFixedCta?.classList.toggle('is-hidden', !(heroPassed && !footerVisible && formClosed));
+    mobileFixedCta?.classList.toggle('is-hidden', !(heroPassed && !footerVisible && !startHubVisible && formClosed));
   }
   if (mobileFixedCta && 'IntersectionObserver' in window) {
     if (hero) new IntersectionObserver((entries) => { heroPassed = !entries[0].isIntersecting; updateMobileCta(); }, { threshold: 0 }).observe(hero);

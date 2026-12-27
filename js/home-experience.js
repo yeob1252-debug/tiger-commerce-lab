@@ -153,7 +153,7 @@
     directorTrack.classList.toggle('is-pinned',canPin);
     const top=innerWidth<=600?65:90;
     const mobileDwell=gallery.closest('.rhythm-pinned');
-    const p=canPin?clamp((top-directorTrack.getBoundingClientRect().top)/Math.max(1,directorTrack.offsetHeight-directorStage.offsetHeight)):mobileDwell?clamp((parseFloat(getComputedStyle(mobileDwell).getPropertyValue('--rhythm-top'))-mobileDwell.getBoundingClientRect().top)/Math.max(1,mobileDwell.offsetHeight-gallery.offsetHeight)):clamp((innerHeight*.25-gallery.getBoundingClientRect().top)/Math.max(1,gallery.offsetHeight*.6));
+    const p=canPin?clamp((top-directorTrack.getBoundingClientRect().top)/Math.max(1,directorTrack.offsetHeight-directorStage.offsetHeight)):mobileDwell?clamp((parseFloat(getComputedStyle(mobileDwell).getPropertyValue('--rhythm-top'))-mobileDwell.getBoundingClientRect().top)/Math.max(1,mobileDwell.offsetHeight-mobileDwell.firstElementChild.offsetHeight)):clamp((innerHeight*.25-gallery.getBoundingClientRect().top)/Math.max(1,gallery.offsetHeight*.6));
     director.dataset.directorStep=String(p>.45?1:0);
     director.style.setProperty('--director-progress',p.toFixed(4));
     showAward(reduce.matches?0:awardManual??(p>.45?1:0));

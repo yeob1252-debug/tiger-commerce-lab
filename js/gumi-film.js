@@ -10,7 +10,7 @@
   // The approach and exit also get normal page travel. Reserve the longest
   // uninterrupted reading time for the original reel in the middle.
   const stops = {
-    'what-we-do': [0, .13, .375, .645, .875, 1],
+    'what-we-do': [0, .15, .37, .63, .85, 1],
     'jang-case': [0, .51, 1],
     'own-shop': [0, .21, .525, .775, 1]
   };
@@ -147,10 +147,13 @@
       }
     }
   }
+  let lastScroll = scrollY;
   function draw() {
     frame=0;
     let next;
     const middle=innerHeight*.5;
+    const distance = scrollY - lastScroll;
+    lastScroll = scrollY;
     for (const act of chapters) {
       if (!enabled) {
         for (const s of act.shots) {
@@ -174,7 +177,15 @@
       if (act.current !== index) {
         const previous = act.shots[act.current];
         for (const s of act.shots) s.node.classList.remove('is-outgoing');
-        if (visible && previous && previous.node.classList.contains("is-on")) previous.node.classList.add('is-outgoing');
+        const adjacent = previous && Math.abs(act.current - index) === 1;
+        const moving = act.screen.querySelector('.is-present')?.getAnimations().some(a =>
+          a.animationName === 'tcl-dissolve' && a.currentTime < 165);
+        // A large swipe settles on the current shot, never a queue of prior cuts.
+        const blend = visible && adjacent && !moving && Math.abs(distance) < innerHeight*.65 &&
+          previous.node.classList.contains('is-on');
+        act.screen.classList.toggle('is-rewinding', distance < 0);
+        act.screen.classList.toggle('direct-cut', !blend && !!previous);
+        if (blend) previous.node.classList.add('is-outgoing');
         act.current = index;
       }
       act.shots.forEach((s,i)=>compose(s,i===index,depth,visible));
@@ -210,7 +221,10 @@
         (on ? mark : el).id=id;
       }
       if (!on) {
-        for (const act of chapters) delete act.current;
+        for (const act of chapters) {
+          delete act.current;
+          act.screen.classList.remove('is-rewinding','direct-cut');
+        }
         for (const s of shots) {
           s.node.inert=false;
           delete s.node.dataset.beat;

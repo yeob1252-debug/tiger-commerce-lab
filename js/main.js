@@ -50,7 +50,7 @@
       if (target.id === 'plans') {
         // Jump across the long, video-led portfolio in one step.
         target.scrollIntoView({block:'start',behavior:'instant'});
-        const rate = target.querySelector('[data-period][aria-pressed="true"]');
+        const rate = target.querySelector(matchMedia('(max-width: 960px)').matches ? '#plansTitle' : '[data-period][aria-pressed="true"]');
         rate?.focus({preventScroll:true});
       } else scrollToElement(target);
     });
@@ -142,7 +142,7 @@
     hero: '#hero',
     header: '.site-header',
     sections: ':scope > section',
-    clawAnchors: ['#what-we-do', '#plans', '#contact'],
+    clawAnchors: ['#what-we-do', '#contact'],
     lightSections: ['proof'],
   });
 
@@ -489,6 +489,11 @@
         optional.hidden=true;
       }
     });
+    const phoneOffer = matchMedia('(max-width: 960px)');
+    const detail = c('.service-detail');
+    const syncDetails = () => { detail.open = !phoneOffer.matches; };
+    syncDetails();
+    phoneOffer.addEventListener('change', syncDetails);
     const periods = Array.from(root.querySelectorAll('[data-period]'));
     const options = Array.from(root.querySelectorAll('[data-addon]'));
     const plan = { id:ask.dataset.planConsult, name:ask.dataset.label,
@@ -534,12 +539,11 @@
       periods.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.period)===term)));
       root.querySelectorAll('.next-fee').forEach(el=>el.hidden=!q.once);
       root.style.setProperty('--term-index', Array.from(periods).findIndex(b=>Number(b.dataset.period)===term));
-      const saving=plan.price_krw-q.base;
       c('#benefitPrice').textContent='월 '+toManwon(q.base);
       c('#termDuration').textContent=term+'개월 동안';
       c('#termOutput').textContent='영상 '+(term*plan.shorts)+'편 제작 · 총 '+(term*plan.posts)+'회 게시';
-      c('#mSetup').textContent=term===1?'신규 채널 개설과 기본 설정은 별도 견적':
-        '세 채널 개설 지원·기본 설정 무료'+(saving?' · 월 '+toManwon(saving)+' 절약':'');
+      c('#mSetup').textContent=term===1?'신규 채널 개설·설정은 별도 견적입니다.':
+        '세 채널 개설 지원 · 기본 설정 무료';
       c('#pickerBase').textContent=term+'개월 · 기본 월 '+toManwon(q.base);
       c('#editOptions').hidden=!count;
       c('#pickedNames').hidden=!count;
@@ -552,7 +556,7 @@
       root.querySelectorAll('[data-pick]').forEach(b=>{
         const n=q.chosen.filter(e=>e.dataset.category===b.dataset.pick).length;
         b.classList.toggle('has-picks',n>0);
-        b.setAttribute('aria-label',b.textContent+(n?' '+n+'개 선택됨':'')+' 옵션 보기');
+        b.setAttribute('aria-label',b.querySelector('span').textContent+(n?' '+n+'개 선택됨':'')+' 옵션 보기');
       });
       if (picker.open && category==='picked') showGroup('picked',false);
 
@@ -948,7 +952,7 @@
     if (comparison) new IntersectionObserver(([entry]) => {
       pricingVisible = entry.isIntersecting;
       updateMobileCta();
-    }, {rootMargin:'-60px 0px -90px 0px'}).observe(comparison);
+    }, {rootMargin:'-55px 0px 0px 0px'}).observe(comparison);
     const startHub = $('#free-checks');
     if (startHub) new IntersectionObserver((entries) => { startHubVisible = entries[0].isIntersecting; updateMobileCta(); }, { threshold: 0 }).observe(startHub);
     diagnosisForm?.addEventListener('focusin', () => { formFocused = true; updateMobileCta(); });

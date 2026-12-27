@@ -31,18 +31,27 @@
       wrap(document.querySelector('.jogane-film'), 'proof', document.querySelector('#proof'));
       wrap(document.querySelector('.director-gallery'), 'awards', document.querySelector('#director'));
     }
-    // Phone cards retain their native sideways rail; taller offers never pin.
+    if (innerWidth <= 960) {
+      document.querySelectorAll('#snsOffer .offer-step').forEach(el => wrap(el, 'offer'));
+      const dock = document.querySelector('#snsOffer .price-dock');
+      if (dock) observer.observe(dock);
+    }
+    // Taller content, expanded details and reduced motion always scroll freely.
     if (innerWidth >= 1200) wrap(document.querySelector('#planGrid'), 'plans');
     layout = true;
   }
   function measure() {
     const minTop = Math.max(compact ? 76 : 90, (document.querySelector('#siteHeader')?.offsetHeight || 0) + 16);
     const bottom = compact ? 86 : 24;
+    const dock = document.querySelector('#snsOffer .price-dock')?.offsetHeight || 0;
     records.forEach(r => {
       const height = r.stage.offsetHeight;
-      const fits = height <= viewportHeight - minTop - bottom;
-      r.hold = !reduce.matches && fits ? (r.kind === 'plans' ? 420 : compact ? 112 : 220) : 0;
-      r.top = minTop + Math.max(0, (viewportHeight - minTop - bottom - height) / 2);
+      const isOffer = r.kind === 'offer';
+      const inset = isOffer ? dock + 12 : bottom;
+      const fits = height <= viewportHeight - minTop - inset &&
+        !(isOffer && r.stage.querySelector('details[open]'));
+      r.hold = !reduce.matches && fits ? (isOffer ? 128 : r.kind === 'plans' ? 420 : compact ? 112 : 220) : 0;
+      r.top = minTop + Math.max(0, (viewportHeight - minTop - inset - height) / 2);
       r.track.classList.toggle('rhythm-pinned', r.hold > 0);
       r.track.style.setProperty('--rhythm-top', `${Math.round(r.top)}px`);
       r.track.style.height = r.hold ? `${height + r.hold}px` : '';
@@ -69,7 +78,7 @@
     if (innerWidth === viewportWidth && Math.abs(innerHeight - viewportHeight) < 100) return;
     const oldWidth = viewportWidth;
     viewportWidth = innerWidth; viewportHeight = innerHeight;
-    if ((innerWidth <= 700) !== compact || (oldWidth >= 1200) !== (innerWidth >= 1200)) build();
+    if ((innerWidth <= 700) !== compact || (oldWidth <= 960) !== (innerWidth <= 960) || (oldWidth >= 1200) !== (innerWidth >= 1200)) build();
     layout = true; schedule();
   }, {passive: true});
   addEventListener('pageshow', () => { layout = true; schedule(); });

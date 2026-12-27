@@ -1,0 +1,225 @@
+/* One base service, two terms. Never duplicate form controls. */
+#plans #snsOffer .offer-still {display:none}
+#plans #snsOffer #wideOptions[hidden] {display:none}
+#plans #snsOffer .price-item[hidden] {display:none}
+@media(min-width:961px){
+ #plans.brand-plans {padding-top:0;background:radial-gradient(ellipse 80% 36% at 0 20%,#241c14,transparent),#0c0c0b}
+ #plans #snsOffer {width:min(88%,1400px);--large:clamp(34px,3.25vw,52px);--body:clamp(18px,1.47vw,23px);--note:clamp(16px,1.21vw,19px);--space:clamp(42px,5vw,86px)}
+ #plans #snsOffer .price-layout {grid-template-columns:.96fr 1.04fr;grid-template-rows:auto auto auto;gap:0 var(--space);padding:0 0 42px;opacity:1;transform:none;translate:none}
+ #plans #snsOffer .price-lead {grid-area:1/1;align-self:center;padding:clamp(60px,7vw,120px) 0;overflow:visible}
+ #plans #snsOffer .price-lead img,#plans #snsOffer .price-lead:after {width:124%;right:-7%;height:116%;top:-8%;mask-image:radial-gradient(ellipse 55% 51% at 52% 50%,black 20%,transparent 98%)}
+ #plans #snsOffer .price-lead img {filter:brightness(.8);object-position:68% 48%}
+ #plans #snsOffer .price-lead:after {background:linear-gradient(90deg,#0c0906c9 21%,#0c080449 85%),linear-gradient(0deg,#0a0a09,transparent 67%)}
+ #plans #snsOffer .offer-kicker {display:block;color:#ffe3af;font-size:var(--body);font-weight:680}
+ #plans #snsOffer #plansTitle {font-size:clamp(49px,4.84vw,82px);margin:16px 0 24px;line-height:1.13}
+ #plans #snsOffer #plansTitle em {display:block;background:linear-gradient(114deg,#ffe9b4,#ffb448 68%);background-clip:text;color:transparent}
+ #plans #snsOffer .price-lead p {font-size:var(--body);line-height:1.52;max-width:23em}
+ #plans #snsOffer .price-lead br {display:inline}
+ #plans #snsOffer #first-month {grid-area:1/2;align-self:center;padding:56px 0;scroll-margin-top:96px}
+ #plans #snsOffer .price-base .price-label {margin:0 0 18px}
+ #plans #snsOffer #termTitle {font-size:clamp(26px,2.1vw,34px)}
+ #plans #snsOffer .price-label>span {font-size:var(--note)}
+ #plans #snsOffer .m-rates {border-top:1px solid #f7ddac40}
+ #plans #snsOffer .m-rates button {padding:22px 0 26px;gap:7px;line-height:1.22}
+ #plans #snsOffer .m-rates span {font-size:clamp(21px,1.7vw,28px)}
+ #plans #snsOffer .m-rates b {font:800 clamp(32px,3.22vw,54px)/1.22 Pretendard,sans-serif;letter-spacing:-.055em}
+ #plans #snsOffer .term-difference {margin:16px 0 0;font-size:var(--note)}
+ #plans #snsOffer .term-summary {margin:24px 0 0}
+ #plans #snsOffer .term-summary>div {font-size:var(--body)}
+ #plans #snsOffer #mSetup {margin-top:6px;font-size:var(--note)}
+
+ #plans #snsOffer #planBenefits {grid-area:2/1/3/-1;display:grid;grid-template-columns:.96fr 1.04fr;column-gap:var(--space);padding:clamp(44px,4.8vw,74px) 0;border-top:1px solid #dfbc8038}
+ #plans #snsOffer #includedHeading {grid-area:1/2;font-size:clamp(26px,2.35vw,40px);padding:0 0 18px}
+ #plans #snsOffer .offer-proof {display:flex;position:relative;grid-area:1/1/4/2;isolation:isolate;flex-direction:column;justify-content:flex-end;min-width:0;padding:0 0 6% 0;font-size:var(--note);color:#e8ddcd}
+ #plans #snsOffer .offer-still {display:block;position:absolute;inset:-4% -4% -4% -9%;width:113%;height:108%;max-width:none;object-fit:cover;object-position:center 45%;z-index:-1;mask-image:radial-gradient(ellipse 60% 57% at 52% 39%,#000 25%,transparent 95%)}
+ #plans #snsOffer .offer-proof:before {content:'';position:absolute;inset:-5% -4% -6% -9%;z-index:-1;background:linear-gradient(0deg,#0c0c0b 7%,#0c0c0ba6 32%,transparent 68%);mask-image:linear-gradient(90deg,transparent,#000 10% 89%,transparent)}
+ #plans #snsOffer .offer-proof strong {display:block;position:relative;z-index:1;font:800 clamp(33px,3.05vw,50px)/1.32 Paperlogy,Pretendard,sans-serif;color:#fff;letter-spacing:-.06em;text-shadow:0 2px 22px #000;margin-bottom:13px}
+ #plans #snsOffer .offer-proof b {color:#ffce7d}
+ #plans #snsOffer .service-detail {grid-area:2/2}
+ #plans #snsOffer .included>div {padding:clamp(13px,1.07vw,19px) 0;font-size:var(--body);grid-template-columns:5em 1fr}
+ #plans #snsOffer .included dt {font-weight:600}
+ #plans #snsOffer .included small {font-size:var(--note);margin-top:5px}
+ #plans #snsOffer .price-workspace .keep-channels {grid-area:3/2;margin:22px 0 0;font-size:var(--body)}
+ #plans #snsOffer #salesOptions {display:block;grid-area:3/1/4/-1;scroll-margin-top:78px;min-width:0}
+ #plans #snsOffer .price-extras {margin:0;border-top:1px solid #dfbc8040;padding:clamp(40px,4vw,68px) 0 34px;min-width:0}
+ #plans #snsOffer .price-extras>.price-label {display:none}
+ #plans #snsOffer .option-openers,#plans #snsOffer #pickedNames {display:none}
+ #plans #snsOffer #wideOptions {display:grid;scroll-margin-top:96px;grid-template-columns:30% minmax(0,1fr);gap:0 var(--space);align-items:start}
+ #plans #snsOffer .sheet-head {grid-area:1/1;background:none;border:0;padding:0;position:sticky;top:94px}
+ @media(max-height:710px){#plans #snsOffer .sheet-head {position:relative;top:0}}
+ #plans #snsOffer #closeOptions {display:none}
+ #plans #snsOffer #pickerTitle {font:800 var(--large)/1.15 Paperlogy,Pretendard,sans-serif;letter-spacing:-.065em}
+ #plans #snsOffer #pickerBase {font-size:var(--body);margin:10px 0 26px;color:#f6d69e}
+ #plans #snsOffer .price-tabs {display:flex;flex-direction:column;gap:0;margin:0;border:0;background:none}
+ #plans #snsOffer .price-tabs button {text-align:left;border:0;border-bottom:1px solid #ffffff2e;padding:16px 0;margin:0;position:relative;font-size:clamp(21px,1.88vw,32px);line-height:1.26;transition:padding .26s,color .25s}
+ #plans #snsOffer .price-tabs button[aria-pressed=true] {background:linear-gradient(90deg,#feb95421,transparent);padding-left:20px;color:#ffd489;border-bottom-color:#ffcd80}
+ #plans #snsOffer .price-tabs button:hover {color:#fff1da}
+ #plans #snsOffer .price-tabs button:after {content:'';position:absolute;inset:0 auto 0 0;width:3px;background:var(--gold);transform:scaleY(0);transition:transform .32s}
+ #plans #snsOffer .price-tabs button[aria-pressed=true]:after {transform:scaleY(1)}
+
+ #plans #snsOffer .sheet-body {grid-area:1/2;overflow:visible;padding:0;min-height:410px;border-top:1px solid #ceaf79}
+ #plans #snsOffer .price-item {grid-template-columns:29px minmax(0,1fr) auto;gap:6px 15px;align-items:center;padding:clamp(14px,1.95vh,24px) 12px;scroll-margin-block:118px;transition:background .25s}
+ #plans #snsOffer .price-item b {grid-area:1/3/3/4;align-self:center}
+ #plans #snsOffer .price-item b:before {display:block;font:550 15px/1.6 Pretendard,sans-serif;color:#c5b8a1}
+ #plans #snsOffer [data-billing=once]~b:before {content:'1회 비용'}
+ #plans #snsOffer [data-billing=monthly]~b:before {content:'매월'}
+ #plans #snsOffer .price-item:hover {background:#ffffff08}
+ #plans #snsOffer .price-item:has(input:checked){background:linear-gradient(90deg,#ffbd4721,transparent)}
+ #plans #snsOffer .price-item span,#plans #snsOffer .price-item b {font-size:clamp(20px,1.62vw,28px);font-weight:680;line-height:1.28}
+ #plans #snsOffer .price-item b {font-size:clamp(21px,1.76vw,29px);color:#ffcf87;text-align:right}
+ #plans #snsOffer .price-item input {width:26px;height:26px}
+ #plans #snsOffer .price-item small {display:block;grid-area:2/2/3/3;font-size:var(--note);margin:0}
+ #plans #snsOffer .price-foot,#plans #snsOffer #noPicks {margin:22px 0;font-size:var(--note);color:#d5cabe}
+ #plans #snsOffer .sheet-head .picker-count {display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:var(--note)}
+ #plans #snsOffer .price-answers {margin-top:16px}
+ #plans #snsOffer .price-answers summary {font-size:var(--body);padding:22px 0}
+ #plans #snsOffer .price-terms p {max-width:56em;font-size:var(--note)}
+ #plans #snsOffer .price-dock {padding:18px 2.2%;background:linear-gradient(96deg,#302514 0%,#191611 60%,#211a0f);box-shadow:0 -14px 32px #0005}
+ #plans #snsOffer #mRate {font-size:clamp(30px,2.56vw,46px)}
+ #plans #snsOffer #priceDetailLabel,#plans #snsOffer .price-amount small {font-size:var(--note)}
+ #plans #snsOffer #mPlus {font-size:var(--body)}
+ #plans #snsOffer .price-tabs button:focus-visible {outline:2px solid var(--gold);outline-offset:3px}
+ #plans #snsOffer .price-item:focus-within {outline:2px solid #e7c989;outline-offset:-2px}
+ #plans #snsOffer #mAsk {min-height:58px;font-size:clamp(19px,1.55vw,25px)}
+ #plans #snsOffer #priceBreakdown {width:min(720px,92vw);max-height:85dvh;padding:30px 36px}
+ #plans #snsOffer #priceBreakdown :is(dt,dd,li,#mBill div) {font-size:19px}
+ #plans #snsOffer #priceBreakdown p {font-size:17px}
+}
+@media(prefers-reduced-motion:no-preference) and (min-width:961px){
+ #wideOptions .price-item:not([hidden]) {animation:priceUnfold .39s cubic-bezier(.2,.7,.1,1) both}
+ @keyframes priceUnfold{from{opacity:0;transform:translateY(9px)}}
+}
+@media(max-width:960px){
+ #plans #snsOffer #optionPicker {width:min(94vw,750px);max-height:91dvh}
+ #plans #snsOffer #optionPicker .price-item {padding-block:16px}
+ #plans #snsOffer #optionPicker .price-item small {display:block}
+}
+@media(max-width:600px){
+ #plans #snsOffer #optionPicker {width:100%}
+}
+@media(max-height:480px) and (max-width:960px){
+ #plans #snsOffer #optionPicker {max-height:98dvh}
+}
+#plans #snsOffer #scopeNotice:not(:empty){margin:18px 0 0;line-height:1.5;color:#ffdfa5;font-size:clamp(15px,1.25vw,18px)}
+/* Show the owner's goal on the control, the work and fees alongside it. */
+#plans #snsOffer :is(.option-openers,#wideOptions .price-tabs) .service-photo,
+#plans #snsOffer :is(.option-openers,#wideOptions .price-tabs) .service-hook {display:block}
+#plans #snsOffer :is(.option-openers,#wideOptions .price-tabs) button:has(.service-photo) {
+  overflow:hidden;position:relative;isolation:isolate;display:flex;align-items:flex-start;flex-direction:column;
+  justify-content:center;text-align:left;gap:5px;min-height:clamp(114px,14svh,155px);width:100%;padding:14px 16px;
+  border:none;border-bottom:1px solid #e7c4844d;color:#fffaf0;
+  background:#100f0c;letter-spacing:-.04em;line-height:1.2;
+}
+#plans #snsOffer :is(.option-openers,#wideOptions) .service-photo{
+ position:absolute;top:0;right:0;width:72%;height:100%;object-fit:cover;
+ mask-image:linear-gradient(90deg,transparent,#0004 20%,#000 88%);
+ opacity:.78;z-index:-1;transition:opacity .48s,transform .78s cubic-bezier(.22,.75,.21,1);
+}
+#plans #snsOffer :is([data-pick=live],[data-group=live]) .service-photo{object-position:center 38%}
+#plans #snsOffer :is([data-pick=store],[data-group=store]) .service-photo{object-position:center 51%}
+#plans #snsOffer :is(.option-openers,#wideOptions .price-tabs) button:has(.service-photo) span{
+ display:block;font:660 clamp(15px,1.12vw,18px)/1.3 Pretendard,sans-serif;
+ color:#ffd596;letter-spacing:-.034em;text-shadow:0 1px 5px #000;
+}
+#plans #snsOffer .service-hook{
+ position:relative;font:800 clamp(22px,1.87vw,32px)/1.21 Paperlogy,Pretendard,sans-serif;letter-spacing:-.052em;
+ text-shadow:0 2px 13px #000c;
+}
+#plans #snsOffer .service-hook em{display:block;color:inherit;font:inherit}
+#plans #snsOffer #wideOptions .price-tabs button[aria-pressed=true]:has(.service-photo) {
+ background:linear-gradient(90deg,#4c3216,#231e14 56%,#15120c);border-color:#fac36c;
+}
+#plans #snsOffer #wideOptions .price-tabs .service-photo{opacity:.55}
+#plans #snsOffer #wideOptions .price-tabs button:is(:hover,[aria-pressed=true]) .service-photo{
+ opacity:.98;transform:scale(1.075)
+}
+#plans #snsOffer #wideOptions .price-tabs [aria-pressed=true] em{color:#ffdb9b}
+
+#plans #snsOffer #optionPicker .service-photo,#plans #snsOffer #optionPicker .service-hook{display:none}
+#plans #snsOffer #optionPicker #pickerTitle{font-size:clamp(17px,4.8vw,23px);line-height:1.25;word-break:keep-all}
+#plans #snsOffer .option-openers [data-pick]::after {position:absolute;right:17px;bottom:18px;filter:drop-shadow(0 1px 4px black)}
+#plans #snsOffer .option-openers [data-pick].has-picks{box-shadow:inset 3px 0 0 #ffca7e}
+#plans #snsOffer .option-openers [data-pick] .service-hook{font-size:clamp(21px,5.9vw,29px)}
+#plans #snsOffer .option-openers [data-pick] .service-photo{width:65%;opacity:.76}
+#plans #snsOffer #wideOptions .sheet-head{top:80px}
+#plans #snsOffer #wideOptions #pickerBase{margin:6px 0 18px}
+#plans #snsOffer #wideOptions [data-group=picked]{font-size:19px;padding:12px 0}
+#plans #snsOffer #wideOptions .picker-count{margin-top:6px}
+@media(min-width:961px) and (max-height:810px){#plans #snsOffer #wideOptions .sheet-head{position:static} #plans #snsOffer #wideOptions .price-tabs button:has(.service-photo){min-height:100px;padding-block:10px}}
+@media(max-width:960px) and (max-height:700px){#plans #snsOffer .option-openers [data-pick]:has(.service-photo){min-height:94px;gap:3px;padding-block:9px}}
+@media(prefers-reduced-motion:reduce){#plans #snsOffer :is(.option-openers,#wideOptions .price-tabs) .service-photo{transition:none;transform:none!important}}
+
+/* Progressive disclosure of service scope and quotation controls. */
+#plans #snsOffer #coreInfo{grid-area:2/1/3/-1;border-top:1px solid #d7b7805c;scroll-margin-top:72px}
+#plans #snsOffer #coreInfo summary{font:680 clamp(18px,1.65vw,26px)/1.3 Pretendard,sans-serif;display:flex;justify-content:space-between;color:#fff5e7;align-items:center;cursor:pointer;list-style:none;padding:1.05em 6px 1.05em 0}
+#plans #snsOffer :is(#coreInfo summary,.unroll) i{display:block;width:11px;height:11px;box-sizing:border-box;border:solid #efc37f;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .27s}
+#plans #snsOffer :is(#coreInfo[open] summary,.unroll[aria-expanded=true]) i{transform:translateY(2px) rotate(225deg)}
+#plans #snsOffer .price-lead p b{color:#ffe1a7}
+#plans #snsOffer .scope-list{grid-area:1/2/4/3;min-width:0}
+#plans #snsOffer #coreInfo #planBenefits{padding-block:28px 35px}
+#plans #snsOffer #coreInfo .offer-proof{min-height:0}
+#plans #snsOffer .price-layout{grid-template-rows:auto auto auto}
+#plans #snsOffer .price-terms summary{cursor:pointer}
+#plans #snsOffer #first-month{min-height:0}
+#plans #snsOffer #salesOptions{min-height:0}
+
+#plans #snsOffer #salesOptions .price-item,#plans #snsOffer #optionPicker .price-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center;cursor:default;padding:6px 10px 6px 12px;min-height:0;border-bottom:1px solid #ffffff25}
+#plans #snsOffer :is(#salesOptions,#optionPicker) .price-item[hidden]{display:none}
+#plans #snsOffer .price-item .unroll{display:grid;grid-template-columns:minmax(0,1fr) auto 16px;gap:6px 18px;align-items:center;width:100%;min-width:0;min-height:66px;color:inherit;text-align:left;cursor:pointer;background:transparent;padding:10px 0}
+#plans #snsOffer .price-item .unroll :is(b,span){grid-area:auto;letter-spacing:-.045em;word-break:keep-all;line-height:1.28}
+#plans #snsOffer .price-item .unroll b{text-align:right;white-space:nowrap;margin:0;justify-self:end;color:#ffcf87}
+#plans #snsOffer .price-item .unroll b:before{display:none}
+#plans #snsOffer .price-item .unroll span{font-weight:640}
+#plans #snsOffer .price-item .addTo {display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-width:96px;min-height:44px;background:#ffdfaa08;border:1px solid #c7a15e73;border-radius:100px}
+#plans #snsOffer .price-item .addTo span{font-size:16px;color:#ffe0ad;font-weight:600;letter-spacing:-.05em}
+#plans #snsOffer .price-item .addTo input{appearance:none;margin:0;width:14px;height:14px;padding:0;display:grid;place-content:center;border:0;border-radius:0;cursor:pointer;color:#ffe0ad;background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat}
+#plans #snsOffer .price-item .addTo:has(:checked){background:#ffce7e;border-color:#ffce7e}
+#plans #snsOffer .price-item .addTo:has(:checked) span{color:#291a0a}
+#plans #snsOffer .price-item .addTo input:checked{background:none}
+#plans #snsOffer .price-item .row-note{grid-column:1/-1;color:#e9ded1;line-height:1.54;font-size:clamp(16px,1.27vw,20px);padding:0 2% 15px 0;letter-spacing:-.02em;word-break:keep-all}
+#plans #snsOffer .price-item .row-note p{color:#ffd497;margin-top:8px}
+#plans #snsOffer .price-item:has([aria-expanded=true]){background:linear-gradient(90deg,#ffbe5812,transparent)}
+#plans #snsOffer .price-item:focus-within{outline:0}
+#plans #snsOffer :is(summary,.unroll):focus-visible,#plans #snsOffer .addTo:has(input:focus-visible){outline:2px solid #ffd48e;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+ #plans #snsOffer :is(#coreInfo[open] #planBenefits,.row-note:not([hidden]),.price-terms[open] p){animation:moreInfo .32s cubic-bezier(.22,.74,.18,1) both}
+ @keyframes moreInfo{from{opacity:.24;transform:translateY(-6px)}}
+}
+@media (prefers-reduced-motion:reduce){#plans #snsOffer :is(#coreInfo summary,.unroll) i{transition:none}}
+
+@media (max-width:960px){
+ #plans #snsOffer .price-layout{display:block;padding:0}
+ #plans #snsOffer .price-lead{padding-block:28px 22px}
+ #plans #snsOffer .price-lead p{font-size:clamp(16px,4.38vw,23px);margin-top:14px}
+ #plans #snsOffer .price-lead p br{display:block}
+ #plans #snsOffer #first-month{display:flex;gap:14px;justify-content:flex-start;padding-block:8px 22px}
+ #plans #snsOffer .price-base .price-label{display:flex;align-items:center;justify-content:space-between;margin:0}
+ #plans #snsOffer .price-base #termTitle{font-size:clamp(21px,5.7vw,30px)}
+ #plans #snsOffer #termTitle+span{font-size:14px;margin:0}
+ #plans #snsOffer .m-rates button{min-height:60px;padding:12px 9px}
+ #plans #snsOffer .term-difference{margin:0;font-size:16px}
+ #plans #snsOffer #coreInfo{border-bottom:1px solid #dfbc8047}
+ #plans #snsOffer #coreInfo #planBenefits{padding:0 0 22px;gap:10px}
+ #plans #snsOffer #coreInfo .offer-proof{padding-block:16px 9px;position:relative;isolation:isolate;overflow:hidden}
+ #plans #snsOffer #coreInfo .offer-proof img{display:block;position:absolute;inset:0 0 0 auto;width:60%;height:100%;object-fit:cover;z-index:-1;mask-image:linear-gradient(90deg,transparent,#0008)}
+ #plans #snsOffer .scope-list .term-summary{margin:18px 0}
+ #plans #snsOffer #salesOptions{display:flex;padding:36px 0 20px;gap:14px}
+ #plans #snsOffer #optionPicker .price-item{padding:4px 0;gap:0 10px}
+ #plans #snsOffer .price-item .unroll{grid-template-columns:minmax(0,1fr) 13px;gap:3px 6px;min-height:64px;padding:9px 0}
+ #plans #snsOffer .price-item .unroll span{font-size:17px}
+ #plans #snsOffer .price-item .unroll i{grid-area:1/2/3/3;width:9px;height:9px}
+ #plans #snsOffer .price-item .unroll b{grid-area:2/1;justify-self:start;font-size:16px}
+ #plans #snsOffer .price-item .addTo{min-width:77px;gap:5px}
+ #plans #snsOffer .price-item .addTo input{width:12px;height:12px}
+ #plans #snsOffer .price-item .addTo span{font-size:15px}
+ #plans #snsOffer .price-item .row-note{line-height:1.5}
+}
+@media(max-height:500px) and (max-width:960px){
+ #plans #snsOffer #optionPicker .sheet-head .price-label{padding:0}
+ #plans #snsOffer #optionPicker .price-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #plans #snsOffer #optionPicker .price-tabs button{width:auto}
+}
+html:has(#plans:focus-within){scroll-behavior:auto}
+#plans #snsOffer .price-item{overflow-anchor:none}
+#plans #snsOffer .period-choice{flex-direction:column;scroll-margin-top:90px;min-width:0}
+#plans #snsOffer #scopeNotice[hidden]{display:none}

@@ -524,11 +524,6 @@
         optional.hidden=true;
       }
     });
-    const phoneOffer = matchMedia('(max-width: 960px)');
-    const detail = c('.service-detail');
-    const syncDetails = () => { detail.open = !phoneOffer.matches; };
-    syncDetails();
-    phoneOffer.addEventListener('change', syncDetails);
     const periods = Array.from(root.querySelectorAll('[data-period]'));
     const options = Array.from(root.querySelectorAll('[data-addon]'));
     const plan = { id:ask.dataset.planConsult, name:ask.dataset.label,
@@ -544,7 +539,54 @@
     const money = n => n.toLocaleString('ko-KR')+'원';
     const gross = n => money(Math.round(n * 1.1));
     const line = (title, value) => '<div><span>'+escapeHtml(title)+'</span><b>'+escapeHtml(value)+'</b></div>';
-    const label = e => e.value==='item' && c('#mx-mall').checked ? '추가 상품 등록' : e.dataset.label;
+    const label = e => e.dataset.label;
+    const rehearsal=c('#mx-live'), joint=c('#mx-joint');
+    const details = {
+      make:'계약할 때 휴대폰 기종별 촬영 가이드를 드립니다. 방문 촬영을 추가해도 기본 제작 편수는 같습니다.',
+      store:'판매행사는 사장님이 할인율과 재고를 승인한 뒤 설정합니다. 할인 비용과 주문·문의·배송·환불은 매장에서 맡습니다.',
+      live:'방송 준비와 방문 합동 방송은 둘 중 하나만 선택하세요. 첫 합동 방송 이후에는 사장님이 직접 진행합니다.',
+      picked:''
+    };
+    root.querySelectorAll('[data-about]').forEach(p=>p.textContent=details[p.dataset.about]);
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    function alignInfo(row, viewport) {
+      requestAnimationFrame(()=>{
+        if(!row.getClientRects().length)return;
+        const y=viewport?.getBoundingClientRect().bottom ?? Math.min(innerHeight,c('.price-dock').getBoundingClientRect().top);
+        const top=viewport?.getBoundingClientRect().top ?? 66;
+        const box=row.getBoundingClientRect();
+        const move=Math.min(box.top-top-6,Math.max(0,box.bottom-y+12));
+        if(Math.abs(move)>1)(viewport||window).scrollBy({top:move,behavior:motion.matches||innerHeight<690?'instant':'smooth'});
+      });
+    }
+    root.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{
+      if(d.open)alignInfo(d);
+    }));
+    function disclose(row, on) {
+      const b=row.querySelector('.unroll'), panel=row.querySelector('.row-note');
+      if(panel.hidden===!on)return;
+      b.setAttribute('aria-expanded',String(on));
+      panel.hidden=!on;
+      if (on) {
+        const scroller=row.closest('dialog[open]')?.querySelector('.sheet-body') || window;
+        // Stop a pending focus scroll before measuring the newly opened row.
+        scroller.scrollTo({top:scroller===window?window.scrollY:scroller.scrollTop,behavior:'instant'});
+        for(const other of root.querySelectorAll('.unroll[aria-expanded=true]')){
+          if (b!==other)disclose(other.closest('.price-item'),false);
+        }
+        alignInfo(row,row.closest('dialog[open]')?.querySelector('.sheet-body'));
+      }
+    }
+    root.querySelectorAll('.unroll').forEach(b=>b.addEventListener('click',()=>{
+      disclose(b.closest('.price-item'),b.getAttribute('aria-expanded')==='false');
+    }));
+    function separate() {
+      const notes=[];
+      if(c('#mx-mall').checked)notes.push('자사몰은 상품 수와 기능을 확인한 후 별도 견적입니다. 호스팅·도메인·유료 앱·결제 수수료는 별도입니다.');
+      if(c('#mx-ads').checked)notes.push('메타 광고 운영비와 매체비는 별도입니다.');
+      if(c('#mx-visit').checked || joint.checked)notes.push('방문 교통비는 일정 확정 전 별도 안내합니다.');
+      return notes;
+    }
     function quote() {
       const base = priceFor(plan);
       const chosen = options.filter(e=>e.checked);
@@ -555,7 +597,7 @@
       const from = oneTime.some(e=>e.hasAttribute('data-minimum')) ? '부터' : '';
       const unknown = chosen.filter(e=>e.dataset.billing==='quote');
       const first = once ? '첫 달 '+toManwon(monthly+once)+from : '';
-      const extra = [first,unknown.length?'광고 별도 견적':''].filter(Boolean).join(' · ');
+      const extra = [first,unknown.length?unknown.map(e=>e.value==='mall'?'자사몰':'광고').join('·')+' 별도 견적':''].filter(Boolean).join(' · ');
       return {base, chosen, monthly, once, from, unknown, extra};
     }
     function info() {
@@ -563,14 +605,15 @@
       return {
         sourceSection:'plans', sourceCTA:'plan-'+plan.id, plan:plan.id, term:planState.term,
         monthlyPrice:'월 '+toManwon(q.monthly)+' (부가세 별도)',
-        option:[plan.name,goal || '기본 운영',...q.chosen.map(label)].join(' / '),
+        option:[plan.name,goal || '기본 운영',...q.chosen.map(label),...(q.extra?[q.extra]:[])].join(' / '),
         planCta:plan.cta_label,
         quoteSummary:[planState.term+'개월 · 월 '+toManwon(q.monthly),q.extra,'부가세 별도'].filter(Boolean).join(' · '),
-        selectedNames:q.chosen.map(label).join(', ')
+        selectedNames:[q.chosen.map(label).join(', '),...separate()].filter(Boolean).join(' · ')
       };
     }
     function update() {
       const term=planState.term, q=quote(), count=q.chosen.length;
+      for(const el of options)el.nextElementSibling.textContent=el.checked?'선택됨':'추가';
       periods.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.period)===term)));
       root.querySelectorAll('.next-fee').forEach(el=>el.hidden=!q.once);
       root.style.setProperty('--term-index', Array.from(periods).findIndex(b=>Number(b.dataset.period)===term));
@@ -590,12 +633,12 @@
       root.querySelectorAll('[data-pick]').forEach(b=>{
         const n=q.chosen.filter(e=>e.dataset.category===b.dataset.pick).length;
         b.classList.toggle('has-picks',n>0);
-        b.setAttribute('aria-label',b.querySelector('span').textContent+(n?' '+n+'개 선택됨':'')+' 옵션 보기');
+        b.setAttribute('aria-label',b.querySelector('span').textContent+' · '+b.querySelector('.service-hook').textContent+(n?' '+n+'개 선택됨':'')+' 옵션 보기');
       });
-      if (picker.open && category==='picked') showGroup('picked',false);
+      if ((picker.open || wide.matches) && category==='picked') showGroup('picked',false);
 
-      c('#mx-item-title').textContent=label(c('#mx-item'));
-      c('#mx-item-scope').textContent=c('#mx-mall').checked?'자사몰에 포함된 1종 외에 1종 더 등록':'제공받은 상품 정보로 1종 등록';
+      c('#scopeNotice').hidden=category!=='picked';
+      c('#scopeNotice').textContent=category==='picked'?separate().join(' '):'';
       c('#extraCount').textContent=count ? ' '+count+'개' : '';
       c('#mClear').hidden=!count;
       c('#mNone').hidden=!!count;
@@ -612,8 +655,7 @@
         '<h4>부가세 포함 예상 금액</h4>'+
         (q.once?line('첫 달',gross(q.monthly+q.once)+q.from):'')+
         line(q.once?'두 번째 달부터':'매월',gross(q.monthly))+
-        (q.unknown.length?'<p>메타 광고 운영비와 매체비는 별도입니다.</p>':'')+
-        (c('#mx-visit').checked?'<p>장거리 출장비는 별도입니다.</p>':'');
+        separate().map(note=>'<p>'+note+'</p>').join('');
       if(interacted && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const node=picker.open ? c('.picker-bottom > div') : (c('#mPlus').hidden ? c('#mRate') : c('#mPlus'));
         node.animate([{opacity:.5,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:180});
@@ -640,25 +682,69 @@
         }
       }
     }));
-    options.forEach(e=>e.addEventListener('change',()=>{interacted=true;update();}));
+    options.forEach(e=>e.addEventListener('change',()=>{
+      disclose(e.closest('.price-item'),e.checked);
+      if(e.checked && (e===joint || e===rehearsal))disclose((e===joint?rehearsal:joint).closest('.price-item'),false);
+      if(e.checked && e===joint)rehearsal.checked=false;
+      if(e.checked && e===rehearsal)joint.checked=false;
+      interacted=true;update();
+    }));
     const picker=c('#optionPicker'), groups=Array.from(picker.querySelectorAll('[data-group]'));
     let category = 'make';
+    // Use the same inputs, totals and event handlers at every breakpoint.
+    const wideOptions = c('#wideOptions');
+    const wide = matchMedia('(min-width:961px)');
+    const optionHead = c('.sheet-head'), optionBody = c('.sheet-body');
+    const optionFooter = c('.sheet-footer'), countBar = c('.picker-count');
+    function positionOptions() {
+      if (wide.matches) {
+        if (picker.open) picker.close();
+        wideOptions.append(optionHead,optionBody);
+        optionHead.append(countBar);
+        wideOptions.hidden=false;
+        showGroup(category);
+      } else {
+        picker.prepend(optionHead,optionBody);
+        showGroup(category);
+        optionFooter.prepend(countBar);
+        wideOptions.hidden=true;
+      }
+    }
+    wide.addEventListener('change',positionOptions);
+    positionOptions();
     function showGroup(name,reset=true) {
       category=name;
+      wideOptions.dataset.category=name;
+      const chosenGroup=groups.find(b=>b.dataset.group===name);
+      const hook=chosenGroup?.querySelector('.service-hook');
+      c('#pickerTitle').textContent=wide.matches?'추가 옵션 선택':(hook?.textContent || '선택 내역');
+      c('#scopeNotice').hidden=category!=='picked';
+      c('#scopeNotice').textContent=category==='picked'?separate().join(' '):'';
       groups.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===name)));
-      options.forEach(e=>e.closest('label').hidden=name==='picked'?!e.checked:e.dataset.category!==name);
+      options.forEach(e=>e.closest('.price-item').hidden=name==='picked'?!e.checked:e.dataset.category!==name);
       c('#noPicks').hidden=name!=='picked'||options.some(e=>e.checked);
       if(reset)c('.sheet-body').scrollTop=0;
     }
     function openOptions(name) {
       showGroup(name);
+      if (wide.matches) {
+        c('[data-group][aria-pressed=true]').focus({preventScroll:true});
+        return;
+      }
       picker.showModal();
       c('.sheet-body').scrollTop=0;
       c('[data-group][aria-pressed=true]').focus({preventScroll:true});
     }
     root.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>openOptions(b.dataset.pick)));
     c('#editOptions').addEventListener('click',()=>openOptions('picked'));
-    groups.forEach(b=>b.addEventListener('click',()=>showGroup(b.dataset.group)));
+    groups.forEach(b=>b.addEventListener('click',()=>{
+      showGroup(b.dataset.group);
+      if (!wide.matches) return;
+      const box = wideOptions.getBoundingClientRect();
+      if (box.top < 68 || box.top > innerHeight * .25) {
+        wideOptions.scrollIntoView({behavior:'instant',block:'start'});
+      }
+    }));
     c('#closeOptions').addEventListener('click',()=>picker.close());
     c('#applyOptions').addEventListener('click',()=>picker.close());
     picker.addEventListener('click',event=>{
@@ -672,7 +758,7 @@
       }
     });
     c('#mClear').addEventListener('click',()=>{
-      options.forEach(e=>e.checked=false);
+      options.forEach(e=>{e.checked=false;disclose(e.closest('.price-item'),false)});
       update();
       showGroup(category);
       c('[data-group][aria-pressed=true]').focus({preventScroll:true});

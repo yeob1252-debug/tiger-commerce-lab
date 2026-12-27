@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "offer_revision": "2026-12-27-6-12",
+  "offer_revision": "2026-12-27-fold",
   "_comment": "Monthly homepage offer. Previous signed contracts remain separate.",
   "plans": {
     "default_term_months": 6,
@@ -80,7 +80,7 @@
       "revision_rounds_per_draft": 1,
       "source_footage": "매장 촬영 원본 월 1회 취합 · 보완 1회 · 합계 30분 이내",
       "initial_setup": "6개월과 12개월 모두 SNS 세 채널 개설 지원과 기본 프로필 설정비 면제.",
-      "monthly_plan": "메뉴와 이야기 선정 · 촬영 장면, 각도, 대사 안내",
+      "monthly_plan": "계약 시 기종별 촬영 가이드 제공 · 매월 메뉴와 이야기 선정, 각도·길이·대사 안내",
       "posting": "같은 숏폼 3편을 인스타그램 릴스, 유튜브 쇼츠, 틱톡에 채널별 문구로 게시",
       "ownership": "계정은 고객 명의, 계약 제작 완성본 제공. 음원·폰트는 사용허락 범위 적용.",
       "excluded": [
@@ -95,9 +95,10 @@
         "인허가 대행"
       ],
       "comments": "고객 반응을 분석하며 댓글·메시지 답변 대행은 제외",
-      "live_option": "초기 설정과 원격 합동 방송은 각각 선택",
+      "live_option": "영상통화 리허설 또는 매장 첫 합동 방송 중 선택. 방문 합동은 준비 포함, 교통비 별도. 이후 사장님이 직접 방송.",
       "link": "기존 플레이스·예약·문의·주문 링크 중 1개",
-      "report": "인기 영상과 고객 반응, 다음 달 방향"
+      "report": "인기 영상과 고객 반응, 다음 달 방향",
+      "mall_option": "상품 수와 기능별 별도 견적. 호스팅·도메인·유료 앱·결제 수수료 등 별도."
     },
     "contract_terms": [
       "6개월과 12개월 모두 SNS 세 채널 개설 지원과 기본 프로필 설정비 면제.",
@@ -110,11 +111,11 @@
     "options": [
       {
         "id": "shoot",
-        "name": "숏폼 추가 제작",
+        "name": "숏폼 추가 편집",
         "unit": "편당",
-        "price_krw": 200000,
+        "price_krw": 150000,
         "minimum": false,
-        "scope": "기존 촬영본으로 추가 편집"
+        "scope": "기존 원본으로 60초 이내 1편 · 수정 1회, 추가 촬영 제외"
       },
       {
         "id": "visit",
@@ -122,23 +123,23 @@
         "unit": "회당",
         "price_krw": 390000,
         "minimum": false,
-        "scope": "근거리 기준 · 장거리 출장비 별도"
+        "scope": "매장 1곳 · 촬영과 교육 합계 2시간 이내 · 교통비 별도"
       },
       {
         "id": "brand",
-        "name": "브랜드 기획·디자인",
+        "name": "브랜드 소개·디자인",
         "unit": "",
         "price_krw": 190000,
         "minimum": true,
-        "scope": "작업 범위에 따라 견적"
+        "scope": "소개 문구와 프로필 이미지 1종 · 로고 개발 제외"
       },
       {
         "id": "smart",
         "name": "스마트스토어 입점 지원",
         "unit": "",
-        "price_krw": 150000,
+        "price_krw": 100000,
         "minimum": false,
-        "scope": "입점 신청과 기본 설정 지원"
+        "scope": "서류 안내·신청 보조·기본 배송 설정 · 본인 인증은 사장님"
       },
       {
         "id": "page",
@@ -146,55 +147,55 @@
         "unit": "1종",
         "price_krw": 290000,
         "minimum": true,
-        "scope": "상품 1종 기준"
+        "scope": "제공 사진으로 상품 1종 구성·디자인 · 추가 촬영 별도"
       },
       {
         "id": "item",
-        "name": "상품 등록",
+        "name": "상품 단순 등록",
         "unit": "1종",
-        "price_krw": 50000,
+        "price_krw": 20000,
         "minimum": false,
-        "scope": "제공받은 상품 정보로 등록"
+        "scope": "완성된 사진·가격·설명으로 판매처 1곳에 등록 · 상세 제작 제외"
       },
       {
         "id": "mall",
-        "name": "자사몰 제작",
-        "unit": "",
-        "price_krw": 990000,
-        "minimum": true,
-        "scope": "기본형 · 상품 1종 등록 포함"
+        "name": "자사몰 제작·리뉴얼",
+        "unit": "별도 견적",
+        "price_krw": null,
+        "minimum": false,
+        "scope": "상품 수·옵션·결제·배송·이전 범위 확인 후 견적 · 호스팅·도메인 등 별도"
       },
       {
         "id": "kakao",
-        "name": "카카오톡 채널 개설",
+        "name": "카카오톡 채널 기본 설정",
         "unit": "",
-        "price_krw": 100000,
+        "price_krw": 30000,
         "minimum": false,
-        "scope": "채널 개설과 기본 설정"
+        "scope": "직접 개설은 무료 · 제공 자료로 프로필·소개글·상담 버튼 설정"
       },
       {
         "id": "operate",
-        "name": "판매처 운영",
+        "name": "온라인 판매행사 기획·진행",
         "unit": "월",
-        "price_krw": 490000,
+        "price_krw": 450000,
         "minimum": false,
-        "scope": "판매처 1곳 · 상품 최대 2종 · 할인·특가·단골 행사 중 월 1회"
+        "scope": "기존 쇼핑몰 1곳 · 상품 최대 2종 · 월 1회 할인 기획, 설정, 결과 정리"
       },
       {
         "id": "live",
-        "name": "라이브 방송 초기 설정",
-        "unit": "1곳",
-        "price_krw": 190000,
+        "name": "첫 라이브 준비·리허설",
+        "unit": "1회",
+        "price_krw": 150000,
         "minimum": false,
-        "scope": "방송 채널 1곳 기준"
+        "scope": "채널 1곳 · 방송 권한, 화면·소리, 주문 링크 확인 · 영상통화 60분"
       },
       {
         "id": "joint",
-        "name": "와이비와 합동 라이브",
+        "name": "와이비 방문 첫 합동 방송",
         "unit": "회당",
-        "price_krw": 390000,
+        "price_krw": 490000,
         "minimum": false,
-        "scope": "사전 기획 포함 · 원격 60분"
+        "scope": "사전 기획·리허설 포함 · 매장에서 사장님과 60분 생방송 · 교통비 별도"
       },
       {
         "id": "ads",
@@ -202,7 +203,7 @@
         "unit": "별도 견적",
         "price_krw": null,
         "minimum": false,
-        "scope": "광고 매체비 별도"
+        "scope": "캠페인 수와 운영 기간별 견적 · 광고 매체비 별도"
       }
     ]
   }

@@ -1,0 +1,46 @@
+#previewSuccess {text-align:left;scroll-margin-top:88px;word-break:keep-all;overflow-wrap:anywhere;padding:clamp(18px,4vw,36px)}
+#previewSuccess h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px;letter-spacing:-.05em;line-height:1.25}
+#previewSuccess #deliveryMessage,#previewSuccess #choiceHint,#previewSuccess #submissionId{font-size:15px;line-height:1.5;margin:8px 0;color:#544e43}
+#previewSuccess #choiceHint{text-align:center}
+#previewSuccess #firstAnswer{padding:clamp(18px,4vw,32px);background:radial-gradient(160% 110% at 99% 0%,#342811,#11100d 54%,#121212);border-radius:18px;margin:20px 0 12px;color:#fff8ef}
+#firstAnswer .fa-menu{color:#ffce79;font-size:16px;font-weight:750}
+#firstAnswer .fa-question{font-size:clamp(25px,3vw,37px);letter-spacing:-.055em;line-height:1.23;margin:9px 0 16px;color:#fffaf4;text-wrap:balance}
+#firstAnswer .fa-explain,#firstAnswer .fa-detail p{font-size:16px;color:#ebe5dc;line-height:1.52;margin:0 0 6px}
+#firstAnswer .fa-benefit{font-size:clamp(19px,2vw,23px);line-height:1.36;color:#ffd083;display:block;letter-spacing:-.04em}
+#firstAnswer .fa-condition{display:block;margin:9px 0 5px;font-size:14px;line-height:1.5;color:#d1cabe}
+#firstAnswer .fa-detail summary{font-size:15px;color:#ffda98;cursor:pointer;padding:9px 0;line-height:1.35}
+#firstAnswer .fa-ask{border-top:1px solid #514632;padding:15px 0 0;margin:12px 0 10px;color:#fff;font-size:18px;font-weight:750}
+#firstAnswer .fa-options{display:flex;gap:8px}
+#firstAnswer .fa-options button{background:transparent;color:#fff;border-radius:10px;border:1px solid #94856b;min-height:48px;padding:9px 5px;font:inherit;font-size:16px;line-height:1.25;font-weight:700;cursor:pointer;flex:1;transition:background .16s,color .16s}
+#firstAnswer .fa-options button[aria-pressed=true]{color:#1a1004;background:#ffcd72;border-color:#ffcd72}
+#firstAnswer .fa-options button:focus-visible,#continueConsult:focus-visible{outline:3px solid #be7609;outline-offset:3px}
+#previewSuccess #continueConsult{display:flex;align-items:center;justify-content:center;min-height:56px;padding:10px;background:linear-gradient(95deg,#ffdc96,#ffb744);color:#18140d;font-weight:800;font-size:19px;border-radius:30px;text-decoration:none}
+#previewSuccess .fa-info{padding:14px 0 0;border-top:1px solid #cbbfa8;margin-top:20px;font-size:16px}
+#previewSuccess .fa-info summary{font-weight:bold;cursor:pointer}
+#previewSuccess .fa-info a{color:#694206;text-decoration:underline}
+@media(max-width:600px){#previewSuccess #firstAnswer{margin:15px -6px 12px}#previewSuccess #deliveryMessage{font-size:14px}#firstAnswer .fa-options button{font-size:15px}#firstAnswer .fa-detail p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#firstAnswer .fa-options button{transition:none}}
+
+#previewSuccess #adMeasurementChoice {position:static;width:100%;margin:20px auto 0;max-width:100%;box-shadow:none}
+.has-answer .fa-edit summary{cursor:pointer;font-size:17px;font-weight:700;color:#ffcb72;padding:15px 0}
+.has-answer .fa-edit{border-block:1px solid var(--line);margin:0 0 21px}
+.has-answer .fa-edit fieldset{margin:16px 0 20px}
+.has-answer #consultForm .form-head{margin:0;border:0;padding:0 0 16px}
+.has-answer #consultForm .form-head p:last-child,.has-answer #consultForm .form-head .eyebrow{display:none}
+.has-answer #consultForm .contact{margin-bottom:18px}
+.has-answer #consultForm textarea{min-height:74px;font-size:16px}
+.has-answer .journey{display:none}
+@media(max-width:650px){
+ .has-answer .intro>:not(.monthly-check){display:none}
+ .has-answer .intro{margin-bottom:22px}
+ .has-answer main{padding-top:6px}
+ .has-answer .monthly-check{margin:0}
+ .has-answer #consultForm h2{font-size:26px;line-height:1.26;overflow-wrap:anywhere}
+ .has-answer #consultForm .optional{padding:10px 0;margin:10px 0}
+ .has-answer #consultForm .contact-options span{font-size:15px}
+ .has-answer #consultForm .submit{min-height:54px;margin-top:18px}
+}
+
+.has-answer .contact legend span{display:none}
+#previewSuccess h2:focus:not(:focus-visible){outline:0}
+@media(max-width:650px){#previewSuccess{scroll-margin-top:12px}}

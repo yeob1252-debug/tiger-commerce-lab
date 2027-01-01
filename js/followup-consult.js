@@ -49,7 +49,7 @@
       }
       if(!confirmed){$('formError').textContent=error.code==='TIMEOUT'?'저장 여부를 확인하지 못했습니다. 새로고침하면 기존 신청부터 조회합니다. 같은 내용을 다시 제출하지 마시고 안내 메일에 답장해주세요.':error.message;$('formError').hidden=false;}
     }
-    finally{pending=false;button.disabled=false;button.textContent='우리 매장 다음 단계 상담';}
+    finally{pending=false;button.disabled=false;button.textContent='이 내용으로 상담 신청하기';}
   });
   function materialsSuccess(info,focus=true){
     materialsForm.hidden=true;$('materialsSuccess').hidden=false;form.hidden=true;
@@ -91,7 +91,7 @@
         $('journeyPromise').textContent='자료 확인이 먼저, 통화는 선택입니다. 전화번호 없이 추가 자료를 받을 수 있습니다.';
         $('stepMaterials').setAttribute('aria-current','step');$('materialsStore').textContent=result.storeName;materialsForm.elements.namedItem('focusMenu').value=result.menu||'';
         if(result.materials)materialsSuccess(result.materials,false);else materialsForm.hidden=false;
-      }else if(result.requested)success({already:true});else{form.hidden=false;$('stepConsult').setAttribute('aria-current','step');}
+      }else if(result.requested)success({already:true});else{form.hidden=false;if(window.TigerAnswer)window.TigerAnswer.restore(form);$('stepConsult').setAttribute('aria-current','step');}
     }
     catch(error){$('loading').hidden=true;$('unavailable').hidden=false;$('unavailableText').textContent=error.message;}
   }

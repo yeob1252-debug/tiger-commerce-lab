@@ -88,9 +88,14 @@
     for(const [key,value] of rows){const row=document.createElement('div');const dt=document.createElement('dt');const dd=document.createElement('dd');dt.textContent=key;dd.textContent=value;row.append(dt,dd);summary.append(row);}
     form.hidden=true;
     const success=document.querySelector('#previewSuccess');success.hidden=false;success.querySelector('h2').focus();
-    document.querySelector('#deliveryMessage').textContent=result.reportQueued?'신청을 받았습니다. 공개된 메뉴·판매 채널·비교상품을 조사한 뒤 맞춤 PDF를 이메일로 보내드립니다. 매일 오전 9시·오후 1시·5시·8시에 순서대로 점검하며, 추가 확인이 필요한 내용은 따로 안내드립니다.':result.mailSent?'입력하신 이메일로 점검 보고서를 보냈습니다. 수신까지 잠시 걸릴 수 있으며, 보이지 않으면 스팸함도 확인해주세요.':'신청은 저장됐지만 보고서 메일 발송을 확인하지 못했습니다. 홈페이지 상담 신청에서 접수번호를 알려주시면 확인해드리겠습니다.';
-    if (result.mailSent && result.smsQueued) document.querySelector('#deliveryMessage').textContent += ' 선택하신 문자 안내는 오전 9시~오후 8시에 순차 발송됩니다.';
-    if (/^https:\/\/www\.tigercommercelab\.com\/consult\/continue\/#k=[a-f0-9]{64}$/.test(result.consultUrl||'')) document.querySelector('#continueConsult').href=result.consultUrl;
+    document.querySelector('#deliveryMessage').textContent=result.reportQueued?'매장과 비교 상품을 조사해 맞춤 PDF를 이메일로 보내드립니다. 매일 오전 9시, 오후 1시, 5시, 8시에 순서대로 확인해요.':result.mailSent?'보고서를 이메일로 보내드렸습니다.':'신청은 저장됐습니다. 메일 발송 여부는 확인 중입니다.';
+    if(result.smsQueued)document.querySelector('#deliveryMessage').textContent+=' 문자 안내는 PDF 발송 확인 후 진행합니다.';
+    if(window.TigerAnswer)window.TigerAnswer.mount(payload,result.consultUrl);
+    else if(/^https:\/\/www\.tigercommercelab\.com\/consult\/continue\/#k=[a-f0-9]{64}$/.test(result.consultUrl||'')){
+      document.querySelector('#continueConsult').href=result.consultUrl;document.querySelector('#continueConsult').textContent='기존 정보로 상담 이어가기';
+    }
+    success.querySelector('details.fa-info').open=false;
+    success.scrollIntoView({block:'start',behavior:'instant'});
     document.querySelector('#submissionId').textContent='접수번호: '+result.leadId;
     if(typeof window.tigerReadinessReceived==='function')window.tigerReadinessReceived(result.leadId);
   });

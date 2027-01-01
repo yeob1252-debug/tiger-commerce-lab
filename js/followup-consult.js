@@ -6,6 +6,27 @@
   let pending=false, consultationRequested=false;
   const materialsForm=$('materialsForm'), resourceEntry=new URLSearchParams(location.search).get('stage')==='resources';
   const field=name=>form.elements.namedItem(name);
+  // Daily counts only. No link, answers, IDs, or referrer in this request.
+  let counted=new Set(), scope='LIVE', loaded=false;
+  const statsKey='tiger-consult-counts-0101';
+  const count=step=>{
+    try{
+      if(resourceEntry||location.hostname!=='www.tigercommercelab.com'||navigator.globalPrivacyControl===true||
+        navigator.doNotTrack==='1'||localStorage.getItem('tiger-site-stats-excluded-v1')==='yes')return;
+      const stamp=Date.now();
+      const last=JSON.parse(sessionStorage.getItem(statsKey)||'null');
+      if(last && stamp-last.at<1800000 && last.scope===scope) counted=new Set(last.steps);
+      else counted=new Set();
+      if(counted.has(step))return;
+      counted.add(step);
+      sessionStorage.setItem(statsKey,JSON.stringify({at:stamp,steps:[...counted],scope}));
+      const body=new URLSearchParams({payload:JSON.stringify({mode:'consult_count_0101',step,scope})});
+      fetch(endpoint,{method:'POST',mode:'no-cors',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,body}).catch(()=>{});
+    }catch{ /* A blocked counter must never block a customer. */ }
+  };
+  const first=()=>{if(loaded&&!consultationRequested)count('신청시작');};
+  form.addEventListener('input',first);
+  form.addEventListener('change',first);
   function rpc(mode,extra={},timeoutMs=55000) {
     return new Promise((resolve,reject)=>{
       const requestId=crypto.randomUUID(), frame=document.createElement('iframe'), relay=document.createElement('form'), input=document.createElement('input');
@@ -20,6 +41,7 @@
     });
   }
   function success(result={}) {
+    if(loaded&&!result.already)count('신청완료');
     form.hidden=true;$('loading').hidden=true;$('success').hidden=false;
     $('successMessage').textContent=result.already?'이미 상담 요청이 접수되어 있습니다. 내용을 확인한 뒤 연락드리겠습니다.':result.contactMethod==='phone'?'상담 요청을 받았습니다. 남겨주신 연락처와 희망 시간대를 확인해 연락드리겠습니다. 전화 예약이 확정된 상태는 아닙니다.':'상담 요청을 받았습니다. 무료점검을 신청하신 이메일로 연락드리겠습니다.';
     $('consultationId').textContent=result.consultationId?'상담번호: '+result.consultationId:'';
@@ -31,7 +53,7 @@
   }
   form.querySelectorAll('[name="contactMethod"]').forEach(el=>el.addEventListener('change',phoneMode));
   form.addEventListener('submit',async event=>{
-    event.preventDefault();if(pending)return;$('formError').hidden=true;
+    event.preventDefault();if(pending)return;first();$('formError').hidden=true;
     const method=field('contactMethod').value, phone=field('phone').value.trim(), time=field('preferredTime').value.trim();
     let message='';
     if(!field('interest').value)message='지금 가장 필요한 도움을 선택해주세요.';
@@ -47,7 +69,7 @@
         button.textContent='접수 저장 여부를 확인하고 있습니다…';
         try{const context=await rpc('followup_context',{},20000);if(context.requested){success({already:true});confirmed=true;}}catch{}
       }
-      if(!confirmed){$('formError').textContent=error.code==='TIMEOUT'?'저장 여부를 확인하지 못했습니다. 새로고침하면 기존 신청부터 조회합니다. 같은 내용을 다시 제출하지 마시고 안내 메일에 답장해주세요.':error.message;$('formError').hidden=false;}
+      if(!confirmed){count('제출오류');$('formError').textContent=error.code==='TIMEOUT'?'저장 여부를 확인하지 못했습니다. 새로고침하면 기존 신청부터 조회합니다. 같은 내용을 다시 제출하지 마시고 안내 메일에 답장해주세요.':error.message;$('formError').hidden=false;}
     }
     finally{pending=false;button.disabled=false;button.textContent='이 내용으로 상담 신청하기';}
   });
@@ -83,7 +105,10 @@
   });
   async function init(){
     if(!/^[a-f0-9]{64}$/.test(token)){$('loading').hidden=true;$('unavailable').hidden=false;return;}
-    try{const result=await rpc('followup_context');$('loading').hidden=true;consultationRequested=result.requested;$('storeName').textContent=result.storeName;
+    try{const result=await rpc('followup_context');$('loading').hidden=true;consultationRequested=result.requested;
+      scope=String(result.storeName||'').includes('[TEST]')?'TEST':'LIVE';loaded=true;
+      count(result.requested?'기접수':'연결성공');
+      $('storeName').textContent=result.storeName;
       $('menuLinked').textContent=result.menu||'';$('linkedCopy').hidden=!result.menu;
       if(resourceEntry){
         $('journeyTitle').replaceChildren();const title=document.createTextNode('필요한 자료부터,');const em=document.createElement('em');em.textContent='무료로 받아보세요.';$('journeyTitle').append(title,document.createElement('br'),em);
@@ -93,7 +118,7 @@
         if(result.materials)materialsSuccess(result.materials,false);else materialsForm.hidden=false;
       }else if(result.requested)success({already:true});else{form.hidden=false;if(window.TigerAnswer)window.TigerAnswer.restore(form);$('stepConsult').setAttribute('aria-current','step');}
     }
-    catch(error){$('loading').hidden=true;$('unavailable').hidden=false;$('unavailableText').textContent=error.message;}
+    catch(error){if(token)count('연결실패');$('loading').hidden=true;$('unavailable').hidden=false;$('unavailableText').textContent=error.message;}
   }
   window.addEventListener('hashchange',()=>location.reload());
   init();
